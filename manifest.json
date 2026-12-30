@@ -1,0 +1,14 @@
+{
+  "name": "사이즈 파인더",
+  "short_name": "사이즈 파인더",
+  "description": "엄마가 만든 SIZE FINDER for my baby — 아기옷·신발 사이즈 조회",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F4C3A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
