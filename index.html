@@ -1,0 +1,4376 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>아기옷 사이즈 파인더</title>
+<style>
+  :root {
+    --ground: #F7F4F0;     /* warm ivory */
+    --card: #FFFFFF;
+    --fill: #EFEAE2;       /* soft light beige */
+    --text: #2B2B2B;       /* luxury charcoal */
+    --quiet: #5F5A53;
+    --faint: #8C857C;
+    --key: #2C3E70;        /* primary luxury navy */
+    --on-key: #FFFFFF;
+    --pink: #E6DCCF;       /* tertiary light beige */
+    --pink-soft: #F2ECE3;
+    --pink-ink: #2C3E70;
+    --blue-soft: #EDF1F6;
+    --blue-ink: #2C3E70;
+    --stitch: #DFD6C9;     /* refined beige hairline */
+    --ok: #2D6A56;
+    --ok-bg: #EBF4F0;
+    --warn: #8B622E;
+    --warn-bg: #F7F1E8;
+    --bad: #8E4756;
+    --bad-bg: #F7EDF0;
+    --r-card: 12px;
+    --r-in: 8px;
+    --shadow-soft: 0 1px 2px rgb(43 43 43 / .04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #141416;
+      --card: #1D1E22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F2EFEA;
+      --quiet: #B0AAA1;
+      --faint: #7E7870;
+      --key: #8EA4CC;
+      --on-key: #141416;
+      --pink: #3E3A34;
+      --pink-soft: rgb(230 220 207 / .12);
+      --pink-ink: #D6E0F0;
+      --blue-soft: rgb(142 164 204 / .14);
+      --blue-ink: #D6E0F0;
+      --stitch: rgb(255 255 255 / .12);
+      --ok: #6EE7B7;
+      --ok-bg: rgb(110 231 183 / .14);
+      --warn: #E5C185;
+      --warn-bg: rgb(229 193 133 / .14);
+      --bad: #E09AA8;
+      --bad-bg: rgb(224 154 168 / .15);
+      --shadow-soft: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--ground);
+    color: var(--text);
+    font-family: "SeoulNamsanC", Pretendard, system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea, select, [contenteditable], .allow-copy {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  body {
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
+    position: relative;
+  }
+  /* Subtle non-intrusive editorial watermark */
+  body::before {
+    content: "MADE BY RECHEOL · 2027   MADE BY RECHEOL · 2027   MADE BY RECHEOL · 2027";
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    color: var(--text);
+    opacity: 0.022;
+    transform: rotate(-24deg);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 0;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Editorial Hero Header — muted slate bar + 3/4 cropped R emblem */
+  .hero {
+    background: var(--card);
+    border: 1.5px solid var(--stitch);
+    border-top: 3px solid var(--key);
+    border-radius: var(--r-card);
+    padding: 24px 22px 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-logo-bg {
+    position: absolute;
+    right: -28px;
+    bottom: -34px;
+    width: 146px;
+    height: 146px;
+    color: var(--key);
+    opacity: 0.095;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .hero-copy h1 {
+    margin: 0;
+    font-family: "Montserrat", "SeoulNamsanC", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 27px;
+    letter-spacing: 0.01em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--text);
+  }
+  .hero-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--quiet);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--stitch);
+  }
+  .hero-art {
+    display: none;
+  }
+
+  /* Segmented mode switcher — strictly equal 5-column widths (iOS + Android safe) */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--stitch);
+    padding: 5px;
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-soft);
+  }
+  .mode-btn {
+    appearance: none;
+    border: 1px solid var(--stitch);
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 2px;
+    border-radius: var(--r-in);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 140ms ease-out, background 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+  }
+  .mode-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .mode-btn:active { transform: scale(.96); }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--stitch);
+    border-radius: var(--r-card);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    box-shadow: var(--shadow-soft);
+  }
+  .card-title {
+    margin: 0;
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+  }
+  .muted {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+
+  /* Profile bar */
+  .profile-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .scroll-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .pill {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgb(110 85 110 / .05);
+    transition: transform 140ms ease-out, background 150ms ease-out, color 150ms ease-out;
+  }
+  #categoryBar .pill, #groupBar .pill {
+    background: var(--fill);
+    box-shadow: none;
+  }
+  .pill.active, #categoryBar .pill.active, #groupBar .pill.active {
+    background: var(--pink-soft);
+    color: var(--pink-ink);
+    box-shadow: inset 0 0 0 1.5px var(--pink);
+  }
+  .profile-wrap .pill.active {
+    background: var(--key);
+    color: var(--on-key);
+    box-shadow: none;
+  }
+  .pill.edit-pill {
+    background: var(--pink-soft);
+    color: var(--pink-ink);
+    padding: 0 13px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: none;
+  }
+  .pill:active { transform: scale(.96); }
+
+  /* Edit profile panel */
+  .edit-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .edit-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  .btn-sm {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--r-in);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .btn-sm.ghost {
+    background: var(--fill);
+    color: var(--text);
+  }
+  .btn-sm.danger {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
+  .btn-sm:active { transform: scale(.96); }
+
+  /* Inputs grid */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: var(--r-in);
+    min-height: 50px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .step-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--blue-ink);
+    font: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgb(110 85 110 / .06);
+    transition: transform 120ms ease-out;
+  }
+  .step-btn:active { transform: scale(.92); }
+  .stepper input {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    width: 100%;
+    min-width: 0;
+    outline: none;
+  }
+  .stepper .unit {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    padding-right: 4px;
+    flex-shrink: 0;
+  }
+  select.select-input, input.text-input {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: var(--r-in);
+    width: 100%;
+    outline: none;
+  }
+  select.select-input:focus, input.text-input:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  input.text-input::placeholder {
+    color: var(--faint);
+    font-weight: 500;
+  }
+  #brandSearch {
+    background: #FFFFFF;
+    color: #2B2430;
+    caret-color: #466199;
+    border: 1.5px solid var(--stitch);
+    box-shadow: 0 2px 8px rgb(110 85 110 / .05);
+  }
+  #brandSearch::placeholder {
+    color: #9A8FA1;
+  }
+  #brandSearch:focus {
+    border-color: var(--key);
+    box-shadow: 0 0 0 3px rgb(110 133 183 / .22);
+  }
+  #shoeSearch {
+    background: #FFFFFF;
+    color: #2B2430;
+    caret-color: #466199;
+    border: 1.5px solid var(--stitch);
+    box-shadow: 0 2px 8px rgb(110 85 110 / .05);
+  }
+  #shoeSearch::placeholder { color: #9A8FA1; }
+  #shoeSearch:focus {
+    border-color: var(--key);
+    box-shadow: 0 0 0 3px rgb(110 133 183 / .22);
+  }
+  .icon-edit-btn {
+    min-width: 44px;
+    width: 44px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    #brandSearch, #shoeSearch {
+      background: #FFFFFF;
+      color: #1B1D22;
+      caret-color: #466199;
+    }
+  }
+  .footer-credit {
+    text-align: center;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.65;
+    padding: 14px 8px 6px;
+    margin-top: 4px;
+    border-top: 1px dashed var(--stitch);
+  }
+  .footer-credit a {
+    color: var(--blue-ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* Summary figure strip */
+  .summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--blue-soft);
+    border-radius: var(--r-in);
+    padding: 12px 16px;
+  }
+  .big-val {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--key);
+  }
+  .big-val .unit {
+    font-family: Pretendard, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--blue-ink);
+    opacity: .8;
+    margin-left: 3px;
+  }
+
+  /* Growth buffer pills */
+  .buffer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .buf-btn {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 46px;
+    padding: 6px 4px;
+    border-radius: var(--r-in);
+    cursor: pointer;
+    line-height: 1.25;
+    transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+  }
+  .buf-btn small {
+    display: block;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .buf-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .buf-btn.active small {
+    color: var(--on-key);
+    opacity: .8;
+  }
+  .buf-btn:active { transform: scale(.96); }
+
+  /* Filter toolbar framed distinctly */
+  .filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--stitch);
+    border-radius: var(--r-card);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-soft);
+  }
+  .section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-label {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  /* Brand results list — crisp borders + category color coding */
+  .brand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand-row {
+    background: var(--card);
+    border: 1.5px solid var(--stitch);
+    border-left: 4px solid var(--key);
+    border-radius: var(--r-card);
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+  }
+  .brand-row[data-group="SPA·해외"] {
+    background: #F4F6F9;
+    border-color: #D2DAE4;
+    border-left-color: #2C3E55;
+  }
+  .brand-row[data-group="스포츠"] {
+    background: #F5F6F7;
+    border-color: #D6DADF;
+    border-left-color: #4B5563;
+  }
+  .brand-row[data-group="구두·샌들·장화"] {
+    background: #F7F5F8;
+    border-color: #DDD8E0;
+    border-left-color: #6B5B73;
+  }
+  @media (prefers-color-scheme: dark) {
+    .brand-row[data-group="SPA·해외"] {
+      background: #1B2029;
+      border-color: #323C4D;
+      border-left-color: #8DA3C0;
+    }
+    .brand-row[data-group="스포츠"] {
+      background: #1D2126;
+      border-color: #374151;
+      border-left-color: #9CA3AF;
+    }
+    .brand-row[data-group="구두·샌들·장화"] {
+      background: #201C24;
+      border-color: #433A4B;
+      border-left-color: #B4A5BE;
+    }
+  }
+  .brand-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .brand-name {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .brand-meta {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.38;
+  }
+  .size-box {
+    text-align: right;
+    flex-shrink: 0;
+    background: var(--pink-soft);
+    border-radius: 16px;
+    padding: 8px 13px;
+    border: 1.5px dashed var(--pink);
+  }
+  .size-main {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    color: var(--pink-ink);
+  }
+  .size-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--pink-ink);
+    opacity: .85;
+    margin-top: 3px;
+  }
+  .tag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    border-top: 1px dashed var(--stitch);
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+  }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.bad { background: var(--bad-bg); color: var(--bad); }
+
+  .vote-row {
+    display: flex;
+    gap: 6px;
+  }
+  .vote-btn {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+  }
+  .vote-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .vote-btn:active { transform: scale(.94); }
+
+  /* Verdict box for flat measurements */
+  .verdict-card {
+    background: var(--pink-soft);
+    border: 1.5px dashed var(--pink);
+    border-radius: var(--r-in);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .verdict-main {
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+  }
+  .cta-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 48px;
+    border-radius: 16px;
+    padding: 0 16px;
+    transition: transform 120ms ease-out;
+  }
+  .cta-link:active { transform: scale(.97); }
+
+  .empty-state {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* Fitting Simulator */
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .upload-box {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--fill);
+    border: 1.5px dashed var(--stitch);
+    border-radius: var(--r-in);
+    min-height: 60px;
+    padding: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: transform 120ms ease-out, background 150ms ease-out;
+  }
+  .upload-box.done {
+    background: var(--blue-soft);
+    border-color: var(--key);
+    color: var(--blue-ink);
+  }
+  .upload-box:active { transform: scale(.97); }
+  .upload-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    display: block !important;
+    z-index: 3;
+  }
+  .upload-box small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+  .fit-stage {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 3 / 4;
+    margin: 0 auto;
+    background: var(--pink-soft);
+    border: 1.5px dashed var(--pink);
+    border-radius: 22px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fit-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .fit-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--pink-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 20px;
+    pointer-events: none;
+  }
+  .fit-overlay {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 62%;
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+    cursor: grab;
+    filter: drop-shadow(0 8px 16px rgb(40 20 40 / .16));
+    touch-action: none;
+  }
+  .fit-overlay:active { cursor: grabbing; }
+  .fit-badge-float {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgb(255 255 255 / .9);
+    color: #2B2430;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .slider-row label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    width: 56px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--key);
+    min-height: 36px;
+  }
+  .slider-row .val {
+    font-size: 12.5px;
+    font-weight: 700;
+    width: 44px;
+    text-align: right;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+
+  /* Scrapbook album grid (2-column comparison) */
+  .scrap-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--stitch);
+  }
+  .scrap-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .scrap-item {
+    background: var(--ground);
+    border: 1px solid var(--stitch);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .scrap-item img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+    background: var(--fill);
+  }
+  .scrap-meta {
+    padding: 8px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .scrap-del {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+  /* Shopping checklist */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    background: var(--ground);
+    border: 1px solid var(--stitch);
+    border-radius: 8px;
+  }
+  .check-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--key);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .check-row .check-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .check-row.done .check-text {
+    text-decoration: line-through;
+    color: var(--faint);
+  }
+  /* Top-right help (?) button in hero */
+  .hero-help-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--stitch);
+    background: var(--card);
+    color: var(--key);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    padding: 0;
+    transition: transform 120ms ease-out, background 150ms ease-out;
+  }
+  .hero-help-btn:active { transform: scale(0.92); }
+  /* Share arrow icon button */
+  .share-icon-btn {
+    appearance: none;
+    border: 1.5px solid var(--stitch);
+    background: var(--card);
+    color: var(--key);
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, border-color 140ms ease-out;
+  }
+  .share-icon-btn:active { transform: scale(0.92); }
+  /* About / How-to modal */
+  .help-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 19, 24, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+    backdrop-filter: blur(4px);
+  }
+  .help-modal {
+    width: 100%;
+    max-width: 400px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1.5px solid var(--stitch);
+    border-top: 3px solid var(--key);
+    border-radius: 14px;
+    padding: 22px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .help-story {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--ground);
+    border: 1px solid var(--stitch);
+    border-radius: 10px;
+    padding: 13px 14px;
+  }
+  .help-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 10px 12px;
+    background: var(--ground);
+    border: 1px solid var(--stitch);
+    border-radius: 10px;
+  }
+  .help-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .help-step-body {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .help-step-body strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  /* Sticky context bar while scrolling */
+  .sticky-ctx {
+    position: sticky;
+    top: calc(6px + env(safe-area-inset-top));
+    z-index: 40;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid var(--stitch);
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14.5px;
+    color: var(--quiet);
+    box-shadow: 0 3px 10px rgba(43, 43, 43, 0.07);
+  }
+  .sticky-ctx strong {
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+  .sticky-ctx .ctx-val {
+    color: var(--key);
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+  /* Collapsible secondary options drawer (keeps results above the fold) */
+  .opt-details {
+    border: 1px solid var(--stitch);
+    border-radius: 10px;
+    background: var(--ground);
+    overflow: hidden;
+  }
+  .opt-details > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+  }
+  .opt-details > summary::-webkit-details-marker { display: none; }
+  .opt-details > summary::after {
+    content: "▾";
+    color: var(--key);
+    font-size: 12px;
+    transition: transform 150ms ease-out;
+  }
+  .opt-details[open] > summary::after { transform: rotate(180deg); }
+  .opt-inner {
+    padding: 0 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid var(--stitch);
+    padding-top: 12px;
+  }
+  /* Toast feedback notification */
+  .toast-msg {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #1A1E24;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1200;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  /* Micro-animations: star bounce, button press spring, smooth tab reveal */
+  @keyframes starPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.42) rotate(-14deg); }
+    70% { transform: scale(0.92) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fav-btn.is-fav {
+    animation: starPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mode-btn, .pill, .buf-btn, .btn-sm, .step-btn, .vote-btn, .share-icon-btn, .hero-help-btn {
+    transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .mode-btn:active, .pill:active, .buf-btn:active, .btn-sm:active, .step-btn:active, .vote-btn:active {
+    transform: scale(0.94);
+  }
+  .card:not(.hidden) {
+    animation: fadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .brand-row {
+    transition: transform 140ms ease, border-color 150ms ease;
+  }
+  .brand-row:active {
+    transform: scale(0.985);
+  }
+  /* Brand multi-select picker modal */
+  .picker-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .picker-chip {
+    appearance: none;
+    border: 1.5px solid var(--stitch);
+    background: var(--ground);
+    color: var(--quiet);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 110ms ease, background 130ms ease, border-color 130ms ease, color 130ms ease;
+  }
+  .picker-chip.selected {
+    background: var(--key);
+    border-color: var(--key);
+    color: var(--on-key);
+  }
+  .picker-chip:active { transform: scale(0.94); }
+  /* Selected child profile pill = same gold as favorite star */
+  #profileBar .pill.active {
+    background: #D49B2A;
+    color: #FFFFFF;
+    border-color: #D49B2A;
+  }
+  .fav-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    font-size: 18px;
+    line-height: 1;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, color 140ms ease-out;
+  }
+  .fav-btn:active { transform: scale(0.86); }
+  .fav-btn.active { color: #D49B2A; }
+  .brand-name-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .hidden { display: none !important; }
+
+  @media (min-width: 720px) {
+    body { padding: 24px 24px 44px; }
+    .brand-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+  }
+
+/* === DEPARTMENT STORE EDITORIAL OVERRIDE === */
+:root {
+  --ground: #FFFFFF !important;
+  --card: #FFFFFF !important;
+  --fill: #F5F5F5 !important;
+  --text: #111111 !important;
+  --quiet: #767676 !important;
+  --faint: #999999 !important;
+  --key: #0F4C3A !important;
+  --on-key: #FFFFFF !important;
+  --pink: #E5E5E5 !important;
+  --pink-soft: #FFFFFF !important;
+  --pink-ink: #111111 !important;
+  --blue-soft: #FFFFFF !important;
+  --blue-ink: #111111 !important;
+  --stitch: #E5E5E5 !important;
+  --ok: #111111 !important;
+  --ok-bg: transparent !important;
+  --warn: #111111 !important;
+  --warn-bg: transparent !important;
+  --bad: #111111 !important;
+  --bad-bg: transparent !important;
+  --r-card: 0px !important;
+  --r-in: 2px !important;
+  --shadow-soft: none !important;
+}
+html, body {
+  background: #FFFFFF !important;
+  color: #111111 !important;
+  font-family: Pretendard, system-ui, -apple-system, sans-serif !important;
+  font-weight: 400 !important;
+}
+*, *::before, *::after {
+  box-shadow: none !important;
+  background-image: none !important;
+  font-family: Pretendard, system-ui, -apple-system, sans-serif !important;
+}
+h1, h2, h3, .card-title, .brand-name, .big-val, .size-main, .section-label, .help-step-num, .sticky-ctx strong, .sticky-ctx .ctx-val, .mode-btn.active {
+  font-weight: 600 !important;
+}
+b, strong { font-weight: 600 !important; }
+.wrap {
+  gap: 28px !important;
+}
+/* Header: white, hairline bottom, light gray R watermark */
+.hero {
+  background: #FFFFFF !important;
+  border: none !important;
+  border-bottom: 1px solid #E5E5E5 !important;
+  border-radius: 0 !important;
+  padding: 20px 4px 22px !important;
+}
+.hero-copy h1 {
+  font-family: Pretendard, system-ui, sans-serif !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  color: #111111 !important;
+}
+.hero-logo-bg {
+  color: #CCCCCC !important;
+  opacity: 0.45 !important;
+}
+.hero-badge {
+  background: transparent !important;
+  border: 1px solid #111111 !important;
+  border-radius: 2px !important;
+  color: #111111 !important;
+  font-weight: 400 !important;
+}
+.hero-help-btn {
+  background: #FFFFFF !important;
+  border: 1px solid #111111 !important;
+  color: #111111 !important;
+  border-radius: 2px !important;
+  font-weight: 400 !important;
+}
+/* Cards -> flat sections separated ONLY by hairline divider & whitespace */
+.card, .brand-card, .brand-row, .shoe-card, .summary-bar, .summary-row, .opt-details, .verdict-card, .check-row, .help-story, .help-step {
+  background: #FFFFFF !important;
+  border: none !important;
+  border-bottom: 1px solid #E5E5E5 !important;
+  border-left: none !important;
+  border-top: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.card {
+  padding-top: 4px !important;
+  padding-bottom: 24px !important;
+  gap: 18px !important;
+}
+.brand-row, .brand-card, .shoe-card {
+  border-left: none !important;
+  background: #F7F7F6 !important;
+  border: 1px solid #EAEAEA !important;
+  border-radius: 3px !important;
+  padding: 16px 14px !important;
+}
+.brand-row[data-group], .brand-card[data-group], .shoe-card[data-group] {
+  border-left: none !important;
+  background: #F7F7F6 !important;
+}
+.brand-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+/* Underline text tabs */
+.mode-tabs {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #E5E5E5 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.mode-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  color: #767676 !important;
+  font-weight: 400 !important;
+  padding: 11px 4px !important;
+}
+.mode-btn.active {
+  background: transparent !important;
+  color: #0F4C3A !important;
+  border-bottom: 2px solid #111111 !important;
+  font-weight: 600 !important;
+}
+/* Sticky context bar */
+.sticky-ctx {
+  background: #FFFFFF !important;
+  border: none !important;
+  border-bottom: 1px solid #E5E5E5 !important;
+  border-radius: 0 !important;
+  padding: 12px 2px !important;
+}
+.sticky-ctx .ctx-val {
+  color: #0F4C3A !important;
+}
+/* Chips & buttons: sharp 2-4px, no pills */
+.pill, .picker-chip, .buf-btn, .btn-sm, .step-btn, .select-input, .text-input, input[type="number"], input[type="search"], input[type="text"], select, .share-icon-btn, .icon-edit-btn {
+  border-radius: 2px !important;
+}
+.pill, .picker-chip {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E5E5 !important;
+  color: #111111 !important;
+  font-weight: 400 !important;
+}
+.pill.active, .picker-chip.selected {
+  background: #0F4C3A !important;
+  border-color: #0F4C3A !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+#profileBar .pill.active {
+  background: #0F4C3A !important;
+  border-color: #0F4C3A !important;
+  color: #FFFFFF !important;
+}
+.buf-btn {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E5E5 !important;
+  color: #111111 !important;
+  font-weight: 400 !important;
+}
+.buf-btn.active {
+  background: #0F4C3A !important;
+  border-color: #0F4C3A !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+.buf-btn.active small { color: #E5E5E5 !important; }
+/* Primary button = black bg white text; Secondary = white bg 1px black border */
+.btn-sm, #openBrandPickerBtn, #applyBrandPickerBtn, #addClosetBtn, #saveNameBtn {
+  background: #111111 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #111111 !important;
+  font-weight: 600 !important;
+}
+.btn-sm.ghost, .share-icon-btn, .icon-edit-btn, .step-btn {
+  background: #FFFFFF !important;
+  color: #111111 !important;
+  border: 1px solid #111111 !important;
+  font-weight: 400 !important;
+}
+.btn-sm.danger {
+  background: #FFFFFF !important;
+  color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Inputs */
+.text-input, .select-input, #brandSearch, #shoeSearch {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E5E5 !important;
+  color: #111111 !important;
+  border-radius: 2px !important;
+}
+/* Tags: no background, text only (fit=black, source=gray) */
+.tag, .fit-tag, .src-tag, .badge, .pill-tag {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin-right: 8px !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: #111111 !important;
+}
+.src-tag, .tag-src, .muted {
+  color: #767676 !important;
+}
+/* Vote buttons: borderless small text buttons */
+.vote-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #767676 !important;
+  padding: 4px 6px !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  border-radius: 0 !important;
+}
+.vote-btn.active {
+  color: #0F4C3A !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+/* Big numbers in deep green */
+.big-val, .summary-bar .value, .size-main {
+  color: #0F4C3A !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+}
+.big-val, .summary-bar .value {
+  font-size: 36px !important;
+  line-height: 1.05 !important;
+}
+.size-main {
+  font-size: 24px !important;
+}
+.fav-btn {
+  color: #CCCCCC !important;
+}
+.fav-btn.is-fav {
+  color: #0F4C3A !important;
+}
+.toast-msg {
+  background: #111111 !important;
+  color: #FFFFFF !important;
+  border-radius: 2px !important;
+}
+.help-modal {
+  background: #FFFFFF !important;
+  border: 1px solid #111111 !important;
+  border-radius: 4px !important;
+}
+.help-step-num {
+  background: #111111 !important;
+  color: #FFFFFF !important;
+  border-radius: 2px !important;
+}
+.opt-details > summary {
+  padding: 12px 0 !important;
+  font-weight: 600 !important;
+  color: #111111 !important;
+}
+.opt-inner {
+  border-top: 1px solid #E5E5E5 !important;
+  padding: 14px 0 !important;
+}
+.footer-credit {
+  color: #767676 !important;
+  border-top: 1px solid #E5E5E5 !important;
+  padding-top: 20px !important;
+}
+/* Neutralize dark mode override so white department-store look always stays crisp */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #FFFFFF !important;
+    --card: #FFFFFF !important;
+    --text: #111111 !important;
+    --quiet: #767676 !important;
+    --key: #0F4C3A !important;
+    --stitch: #E5E5E5 !important;
+  }
+  html, body { background: #FFFFFF !important; color: #111111 !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero" data-owner="recheol-2027">
+    <button class="hero-help-btn" id="openHelpBtn" type="button" aria-label="소개 및 사용법" style="width:auto;padding:0 10px;border-radius:999px;gap:4px;font-size:11.5px;">? <span style="font-weight:700;">소개</span></button>
+    <div class="hero-copy">
+      <div style="font-size:12.5px;font-weight:800;color:var(--key);letter-spacing:0.04em;margin-bottom:2px;">엄마가 만든</div>
+      <div class="hero-eyebrow">0M – 8Y · EDITORIAL GUIDE</div>
+      <h1 style="line-height:1.12;letter-spacing:-0.025em;">
+        SIZE FINDER
+        <span style="display:block;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:17px;color:var(--key);letter-spacing:0.01em;margin-top:2px;">for my baby</span>
+      </h1>
+      <div class="hero-sub">
+        <span class="hero-badge" id="brandCountBadge">45개 브랜드</span>
+        <span>브랜드별 공식 표기 · 체형 보정 기준</span>
+      </div>
+    </div>
+    <!-- Hand-drawn French calligraphic flourish R inside double concentric circles -->
+    <svg class="hero-logo-bg" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="90" cy="90" r="82" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="90" cy="90" r="72" stroke="currentColor" stroke-width="1.1"/>
+      <!-- Delicate ornamental top/bottom flourish dots -->
+      <circle cx="90" cy="24" r="1.6" fill="currentColor"/>
+      <circle cx="90" cy="156" r="1.6" fill="currentColor"/>
+      <!-- French copperplate calligraphy R with sweeping entry/bowl/exit flourishes -->
+      <path d="M40 120 C32 126, 42 135, 52 127 C62 118, 69 92, 76 62 C78 54, 72 48, 63 50 C52 52, 46 62, 54 68 C60 72, 67 65, 69 57" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Main sweeping calligraphic stem -->
+      <path d="M77 52 C74 78, 66 108, 56 128 C53 134, 46 136, 42 132" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+      <!-- Ornate upper loop / bowl of R -->
+      <path d="M55 56 C70 36, 108 32, 122 50 C134 65, 118 89, 88 94 C78 96, 70 93, 66 89" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Thin inner hairline echo on bowl -->
+      <path d="M62 58 C76 42, 104 38, 115 53 C124 65, 111 83, 86 88" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" opacity="0.85"/>
+      <!-- Graceful descending leg with French swirl tail -->
+      <path d="M84 91 C96 102, 102 122, 116 130 C128 136, 141 129, 138 117 C136 108, 124 109, 123 116" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Delicate fine flourish trailing off stem & leg -->
+      <path d="M46 125 C58 114, 72 104, 88 98" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+      <path d="M98 99 C112 96, 129 90, 136 77 C140 69, 135 61, 127 65" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity="0.85"/>
+    </svg>
+  </div>
+
+  <!-- Mode tabs -->
+  <div class="mode-tabs" role="tablist">
+    <button class="mode-btn active" data-mode="body" type="button">브랜드</button>
+    <button class="mode-btn" data-mode="reverse" type="button">추천</button>
+    <button class="mode-btn" data-mode="measure" type="button">실측</button>
+    <button class="mode-btn" data-mode="shoes" type="button">신발</button>
+    <button class="mode-btn" data-mode="tryon" type="button">피팅</button>
+  </div>
+
+  <!-- Sticky compact context bar -->
+  <div class="sticky-ctx" id="stickyCtx">
+    <span><strong id="stickyChild">서윤</strong> · <span id="stickySpecs">23M · 88cm</span></span>
+    <span class="ctx-val" id="stickyTarget">기준 92cm</span>
+  </div>
+
+  <!-- Child profile selector + edit trigger -->
+  <div class="profile-wrap">
+    <div class="scroll-row" id="profileBar" aria-label="아이 프로필"></div>
+    <button class="pill edit-pill icon-edit-btn" id="toggleEditBtn" type="button" aria-label="이름 편집" title="이름 편집">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Inline edit panel (hidden by default) -->
+  <section id="panelEdit" class="card hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <h2 class="card-title">아이 이름 편집 · 추가</h2>
+      <button class="btn-sm ghost" id="closeEditBtn" type="button">닫기</button>
+    </div>
+    <div class="field">
+      <label for="editNameInput">선택한 아이 이름 바꾸기</label>
+      <div class="edit-row">
+        <input id="editNameInput" class="text-input" type="text" maxlength="16" placeholder="예: 서율">
+        <button class="btn-sm" id="saveNameBtn" type="button">저장</button>
+        <button class="btn-sm danger hidden" id="deleteProfileBtn" type="button">삭제</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="addNameInput">새 아이 프로필 추가 (최대 5명)</label>
+      <div class="edit-row">
+        <input id="addNameInput" class="text-input" type="text" maxlength="16" placeholder="예: 민준">
+        <button class="btn-sm ghost" id="addProfileBtn" type="button">+ 추가</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mode 1: Body input -->
+  <section id="panelBody" class="card">
+    <div class="inputs-grid">
+      <div class="field">
+        <label for="heightInput">키 (신장)</label>
+        <div class="stepper">
+          <button class="step-btn" data-target="heightInput" data-step="-1" type="button" aria-label="키 1cm 줄이기">−</button>
+          <input id="heightInput" type="number" inputmode="decimal" min="50" max="135" step="1" value="88">
+          <span class="unit">cm</span>
+          <button class="step-btn" data-target="heightInput" data-step="1" type="button" aria-label="키 1cm 늘리기">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="weightInput">몸무게</label>
+        <div class="stepper">
+          <button class="step-btn" data-target="weightInput" data-step="-0.5" type="button" aria-label="몸무게 0.5kg 줄이기">−</button>
+          <input id="weightInput" type="number" inputmode="decimal" min="3" max="30" step="0.5" value="13">
+          <span class="unit">kg</span>
+          <button class="step-btn" data-target="weightInput" data-step="0.5" type="button" aria-label="몸무게 0.5kg 늘리기">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="ageInput">나이 (개월 수 · 체형 분석용)</label>
+      <div class="stepper">
+        <button class="step-btn" data-target="ageInput" data-step="-1" type="button" aria-label="나이 1개월 줄이기">−</button>
+        <input id="ageInput" type="number" inputmode="numeric" min="0" max="96" step="1" value="23">
+        <span class="unit">개월</span>
+        <button class="step-btn" data-target="ageInput" data-step="1" type="button" aria-label="나이 1개월 늘리기">+</button>
+      </div>
+    </div>
+    <details class="opt-details" id="optDetails">
+      <summary>
+        <span>체형 분석 · 여유 · 옷 종류 · 성장 예측</span>
+        <span style="font-size:11.5px;font-weight:600;color:var(--key);" id="optSummaryBadge">여유 +4cm · 전체</span>
+      </summary>
+      <div class="opt-inner">
+        <div id="bodyTypeBar" style="background:var(--card);padding:11px 13px;border-radius:8px;border:1px solid var(--stitch);display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;">
+          <div style="font-size:11.5px;font-weight:600;color:var(--quiet);">또래 대비 체형 분석 (WHO·질병관리청 기준)</div>
+          <div style="font-size:15px;font-weight:800;color:var(--key);" id="bodyTypeLabel">표준 체형</div>
+          <div class="muted" id="bodyTypeMeta" style="text-align:left;max-width:none;">23M 중앙 86cm·11.7kg</div>
+        </div>
+
+        <div class="field">
+          <label>얼마나 오래 입힐까요? (여유)</label>
+          <div class="buffer-grid" id="bufferGrid">
+            <button class="buf-btn" data-buf="0" type="button">딱맞게<small>+0cm</small></button>
+            <button class="buf-btn active" data-buf="4" type="button">적당히 여유<small>+4cm</small></button>
+            <button class="buf-btn" data-buf="7" type="button">다음 시즌<small>+7cm</small></button>
+            <button class="buf-btn" data-buf="10" type="button">내년까지<small>+10cm</small></button>
+          </div>
+        </div>
+
+        <div class="scroll-row" id="categoryBar" aria-label="옷 종류">
+          <button class="pill active" data-cat="all" type="button">전체</button>
+          <button class="pill" data-cat="top" type="button">상의</button>
+          <button class="pill" data-cat="bottom" type="button">하의·레깅스</button>
+          <button class="pill" data-cat="dress" type="button">원피스·멜빵</button>
+          <button class="pill" data-cat="outer" type="button">아우터</button>
+          <button class="pill" data-cat="inner" type="button">내의·실내복</button>
+        </div>
+
+        <div class="field">
+          <label>성장 예측 (지금 vs 몇 개월 뒤 예상)</label>
+          <div class="buffer-grid" id="forecastGrid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="buf-btn active" data-fm="0" type="button">지금<small>현재 기준</small></button>
+            <button class="buf-btn" data-fm="3" type="button">+3M<small>다음 시즌</small></button>
+            <button class="buf-btn" data-fm="6" type="button">+6M<small>반년 뒤</small></button>
+            <button class="buf-btn" data-fm="12" type="button">+12M<small>내년 이맘때</small></button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="summary-row" style="align-items:center;">
+      <div style="min-width:0;flex:1;">
+        <div class="muted" id="targetLabelTitle">추천 기준 신장 (여유 반영)</div>
+        <div class="big-val" id="targetHeightDisplay">92<span class="unit">cm</span></div>
+        <div class="muted" id="targetNote" style="text-align:left;margin-top:3px;"></div>
+      </div>
+      <button class="share-icon-btn" id="shareCardBtn" type="button" aria-label="아기 사이즈 카드 공유" title="사이즈 카드 이미지 저장" style="width:auto;padding:0 12px;gap:5px;font-size:12px;font-weight:700;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 2L11 13"/>
+          <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+        </svg>
+        <span>공유</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Mode 2: Reverse lookup -->
+  <section id="panelReverse" class="card hidden">
+    <h2 class="card-title">지금 입는 옷으로 찾기</h2>
+    <div class="muted">키를 다시 재기 귀찮을 때, 집에 있는 옷 한 벌만 고르면 나머지 브랜드 사이즈를 바로 맞춰 드려요.</div>
+    <div class="inputs-grid">
+      <div class="field">
+        <label for="refBrand">기준 브랜드</label>
+        <select id="refBrand" class="select-input"></select>
+      </div>
+      <div class="field">
+        <label for="refSize">현재 사이즈</label>
+        <select id="refSize" class="select-input"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>그 옷이 지금 어떤가요?</label>
+      <div class="buffer-grid" id="refFitGrid" style="grid-template-columns: repeat(3, 1fr);">
+        <button class="buf-btn" data-fit="3" type="button">작아요<small>다음 사이즈로</small></button>
+        <button class="buf-btn active" data-fit="0" type="button">딱 맞아요<small>비슷한 크기</small></button>
+        <button class="buf-btn" data-fit="-3" type="button">커요<small>조금 더 입힘</small></button>
+      </div>
+    </div>
+    <div class="summary-row">
+      <div>
+        <div class="muted">추정 기준 신장</div>
+        <div class="big-val" id="revHeightDisplay">92<span class="unit">cm</span></div>
+      </div>
+      <div class="muted" id="revNote" style="text-align:right;"></div>
+    </div>
+
+    <!-- My Child's Closet (내 아이 옷장) -->
+    <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--stitch);display:flex;flex-direction:column;gap:9px;">
+      <div class="section-row">
+        <h3 style="margin:0;font-size:14px;font-weight:800;color:var(--text);">내 아이 옷장</h3>
+        <button class="btn-sm" id="addClosetBtn" type="button" style="background:var(--key);color:var(--on-key);border:0;font-size:11.5px;padding:6px 10px;min-height:32px;">+ 현재 옷 담기</button>
+      </div>
+      <div class="muted" style="font-size:12px;">옷장 항목을 누르면 해당 브랜드·사이즈 기준으로 45곳이 즉시 환산돼요.</div>
+      <div id="closetList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </section>
+
+  <!-- Mode 3: Flat measurement check -->
+  <section id="panelMeasure" class="card hidden">
+    <h2 class="card-title">동대문·마켓 실측(cm) 비교</h2>
+    <div class="muted">브랜드 표가 없는 자체제작·인스타 공구 옷은 상세페이지의 실측을 넣어 보세요.</div>
+    <div class="inputs-grid">
+      <div class="field">
+        <label for="mCat">품목</label>
+        <select id="mCat" class="select-input">
+          <option value="top">상의 (티·맨투맨·가디건)</option>
+          <option value="bottom">하의 (바지·레깅스)</option>
+          <option value="dress">원피스·멜빵</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mRefLen">내 옷 총장 (비교 기준)</label>
+        <input id="mRefLen" class="text-input" type="number" inputmode="decimal" step="0.5" value="38">
+      </div>
+      <div class="field">
+        <label for="mProdLen">살 옷 총장 (cm)</label>
+        <input id="mProdLen" class="text-input" type="number" inputmode="decimal" step="0.5" value="41">
+      </div>
+      <div class="field">
+        <label for="mProdWidth">살 옷 가슴/허리 단면 (cm)</label>
+        <input id="mProdWidth" class="text-input" type="number" inputmode="decimal" step="0.5" value="34">
+      </div>
+    </div>
+    <div class="verdict-card" id="measureVerdict"></div>
+  </section>
+
+  <!-- Mode 4: Shoe Size Finder -->
+  <section id="panelShoes" class="card hidden" style="gap:12px;">
+    <h2 class="card-title">신발 사이즈 조회 (발 길이 기준)</h2>
+    <div class="muted">발 실측이 어려울 땐 <b>지금 편하게 신는 신발</b> 기준으로 바로 조회할 수 있어요!</div>
+    <div style="background:var(--ground);border:1px solid var(--stitch);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:12px;font-weight:800;color:var(--key);">지금 신는 신발로 찾기</div>
+      <div class="inputs-grid" style="grid-template-columns:1.25fr 0.75fr;">
+        <select id="refShoeBrand" class="select-input">
+          <option value="0">나이키·아디다스·뉴발란스</option>
+          <option value="-5">반스·헌터 (크게 나옴)</option>
+          <option value="3">크록스·팁토이조이</option>
+        </select>
+        <input id="refShoeMm" class="text-input" type="number" inputmode="numeric" min="90" max="220" step="5" value="140" placeholder="mm">
+      </div>
+      <div class="buffer-grid" id="refShoeFitGrid" style="grid-template-columns:repeat(3,1fr);">
+        <button class="buf-btn" data-sfit="5" type="button">작아요<small>+5mm</small></button>
+        <button class="buf-btn active" data-sfit="0" type="button">딱 맞아요<small>그대로</small></button>
+        <button class="buf-btn" data-sfit="-5" type="button">커요<small>-5mm</small></button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="footInput">발 실측 길이 (mm)</label>
+        <input id="footInput" class="text-input" type="number" inputmode="numeric" min="75" max="210" step="1" value="135">
+      </div>
+      <div class="field">
+        <label>여유 공간</label>
+        <div class="buffer-grid" id="shoeBufferGrid" style="grid-template-columns:repeat(3,1fr);">
+          <button class="buf-btn" data-sbuf="0" type="button">+0</button>
+          <button class="buf-btn active" data-sbuf="5" type="button">+5</button>
+          <button class="buf-btn" data-sbuf="10" type="button">+10</button>
+        </div>
+      </div>
+    </div>
+    <div class="summary-bar">
+      <div>
+        <div class="label">추천 기준 발길이 (여유 포함)</div>
+        <div class="big-val" id="targetFootDisplay">140<span class="unit">mm</span></div>
+      </div>
+      <div class="muted" id="targetFootNote" style="text-align:right;max-width:140px;">실측 135mm · +5mm</div>
+    </div>
+    <input id="shoeSearch" class="text-input" type="search" placeholder="신발 브랜드 검색 (나이키, 크록스, 팁토이조이...)" autocomplete="off">
+    <div class="scroll-row" id="shoeGroupRow">
+      <button class="pill active" data-sgroup="all" type="button">전체</button>
+      <button class="pill" data-sgroup="운동화" type="button">운동화</button>
+      <button class="pill" data-sgroup="구두·샌들·장화" type="button">구두·샌들·장화</button>
+    </div>
+    <div class="section-label" id="shoeResultsHeader">주요 신발 브랜드 (13곳)</div>
+    <div class="list" id="shoeBrandList"></div>
+  </section>
+
+  <!-- Mode 5: Fitting Simulator -->
+  <section id="panelTryon" class="card hidden">
+    <h2 class="card-title">옷 입혀보기 시뮬레이터</h2>
+    <div class="muted" id="tryonChildMeta">아기 사진 위에 옷 사진을 얹어 키·몸무게 대비 사이즈 감을 미리 봐요. 옷은 손가락으로 드래그해 옮길 수 있어요.</div>
+
+    <div class="upload-grid">
+      <button type="button" class="upload-box" id="babyUploadBox">
+        <span>아기 사진 올리기</span>
+        <small id="babyUploadState">전신 사진 추천</small>
+      </button>
+      <button type="button" class="upload-box" id="clothUploadBox">
+        <span>옷 사진 올리기</span>
+        <small id="clothUploadState">배경 깔끔한 사진 추천</small>
+      </button>
+      <input id="babyPhotoInput" type="file" accept="image/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;">
+      <input id="clothPhotoInput" type="file" accept="image/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;">
+    </div>
+
+    <div class="field">
+      <label>입혀볼 호수 선택 (키·몸무게 비율 자동 반영)</label>
+      <div class="buffer-grid" id="tryonSizeGrid" style="grid-template-columns: repeat(5, 1fr);">
+        <button class="buf-btn" data-tsize="80" type="button">80호</button>
+        <button class="buf-btn" data-tsize="90" type="button">90호</button>
+        <button class="buf-btn active" data-tsize="100" type="button">100호</button>
+        <button class="buf-btn" data-tsize="110" type="button">110호</button>
+        <button class="buf-btn" data-tsize="120" type="button">120호</button>
+      </div>
+    </div>
+
+    <div class="fit-stage" id="fitStage">
+      <img id="fitBabyImg" class="fit-bg-img hidden" alt="아기 사진">
+      <div class="fit-placeholder" id="fitPlaceholder">
+        <svg width="72" height="92" viewBox="0 0 72 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="36" cy="18" r="11" fill="#FFFFFF" stroke="#D98CA3" stroke-width="2"/>
+          <path d="M22 36 C22 30 50 30 50 36 L56 64 L46 66 L44 50 L44 86 L37 86 L36 66 L35 86 L28 86 L28 50 L26 66 L16 64 Z" fill="#FFFFFF" stroke="#D98CA3" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>아기 사진과 옷 사진을 올려 보세요</span>
+      </div>
+      <img id="fitClothImg" class="fit-overlay hidden" alt="옷 오버레이">
+      <div class="fit-badge-float" id="fitBadge">100호 · 적당히 여유</div>
+    </div>
+
+    <div class="verdict-card" id="tryonVerdict"></div>
+
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div class="slider-row">
+        <label for="simScale">크기</label>
+        <input id="simScale" type="range" min="30" max="120" value="62">
+        <span class="val" id="simScaleVal">62%</span>
+      </div>
+      <div class="slider-row">
+        <label for="simOpacity">투명도</label>
+        <input id="simOpacity" type="range" min="35" max="100" value="92">
+        <span class="val" id="simOpacityVal">92%</span>
+      </div>
+      <div class="slider-row">
+        <label for="simRotate">기울기</label>
+        <input id="simRotate" type="range" min="-25" max="25" value="0">
+        <span class="val" id="simRotateVal">0°</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn-sm ghost" id="simResetBtn" type="button" style="flex:1;">위치·크기 초기화</button>
+      <button class="btn-sm" id="simScrapBtn" type="button" style="flex:1.25;background:var(--key);color:var(--on-key);border:0;">이 피팅 스크랩하기</button>
+    </div>
+    <div class="muted" id="scrapStatus">※ 올린 사진과 스크랩 앨범은 기기 안에서만 저장되고 외부로 전송되지 않아요.</div>
+
+    <div class="scrap-section">
+      <div class="section-row">
+        <div class="section-label" id="scrapHeader">스크랩 앨범 (0장)</div>
+      </div>
+      <div class="scrap-grid" id="scrapGrid"></div>
+      <div class="muted" id="scrapEmpty">마음에 드는 피팅을 스크랩하면 2열로 나란히 비교할 수 있어요.</div>
+    </div>
+  </section>
+
+  <!-- Brand search + group filter -->
+  <div id="filterSection" class="filter-bar">
+    <div class="section-row">
+      <div id="resultsHeader" class="section-label">브랜드별 추천 사이즈 (45곳)</div>
+      <button class="btn-sm" id="openBrandPickerBtn" type="button" style="background:var(--key);color:var(--on-key);border:0;font-size:12px;padding:6px 11px;min-height:32px;">브랜드 선택</button>
+    </div>
+    <input id="brandSearch" class="text-input" type="search" placeholder="브랜드 검색 (예: 자라, 폴로, 슈슈)">
+    <div class="scroll-row" id="groupBar" aria-label="브랜드 분류">
+      <button class="pill active" data-group="all" type="button">전체</button>
+      <button class="pill" data-group="fav" type="button">★ 즐겨찾기</button>
+      <button class="pill" data-group="국내" type="button">국내 인기</button>
+      <button class="pill" data-group="SPA·해외" type="button">SPA·해외</button>
+      <button class="pill" data-group="스포츠" type="button">스포츠</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="brandList" class="brand-list"></div>
+
+  <!-- Shopping Checklist -->
+  <section id="checklistSection" class="card">
+    <div class="section-row">
+      <h2 class="card-title">쇼핑 전 체크리스트</h2>
+      <span class="muted" id="checkCount">0건</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input id="checkInput" class="text-input" type="text" placeholder="예: 서윤 90호 아가방 내의" style="flex:1;min-width:0;">
+      <button class="btn-sm" id="checkAddBtn" type="button" style="background:var(--key);color:var(--on-key);border:0;padding:0 16px;flex-shrink:0;">추가</button>
+    </div>
+    <div id="checkList" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </section>
+
+  <div class="muted" style="padding: 4px 4px 0;">
+    ※ 공식 사이즈표 및 실착 경향 기준 참고값이에요. 실측·신축성·기저귀 착용 여부에 따라 달라질 수 있습니다. 각 브랜드 행에서 <b>작아요/딱맞음/커요</b>를 눌러 두면 기록이 남습니다.
+  </div>
+
+  <footer class="footer-credit">
+    Made by 레철이<br>
+    2026 All Rights Reserved.<br>
+    문의사항 <span class="allow-copy" style="font-weight:600;color:var(--blue-ink);user-select:all;">afterparentinglife@gmail.com</span>
+  </footer>
+</div>
+
+<!-- Brand Multi-Select Picker Modal -->
+<div class="help-overlay hidden" id="brandPickerOverlay" role="dialog" aria-modal="true" aria-labelledby="brandPickerTitle">
+  <div class="help-modal" style="max-width:440px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <h2 class="card-title" id="brandPickerTitle" style="font-size:17px;">보고 싶은 브랜드 선택</h2>
+      <button class="btn-sm ghost" id="closeBrandPickerBtn" type="button" aria-label="선택 완료하고 닫기" style="min-width:38px;font-size:15px;">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="btn-sm ghost" id="pickerSelectAllBtn" type="button" style="flex:1;">전체선택</button>
+      <button class="btn-sm ghost" id="pickerClearAllBtn" type="button" style="flex:1;">전체해제</button>
+      <span class="muted" id="pickerCountLabel" style="font-size:12px;font-weight:700;min-width:56px;text-align:right;">45 / 45</span>
+    </div>
+    <div class="picker-grid" id="pickerGrid"></div>
+    <button class="btn-sm" id="applyBrandPickerBtn" type="button" style="width:100%;min-height:42px;background:var(--key);color:var(--on-key);border:0;">선택한 브랜드만 보기</button>
+  </div>
+</div>
+
+<!-- About & How-to Modal -->
+<div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="help-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.16em;color:var(--faint);text-transform:uppercase;">ABOUT · STORY</div>
+        <h2 class="card-title" id="helpModalTitle" style="font-size:18px;margin-top:2px;">SIZE FINDER</h2>
+      </div>
+      <button class="btn-sm ghost" id="closeHelpBtn" type="button">닫기</button>
+    </div>
+    <div class="help-story">
+      세쌍둥이 옷을 매번 세 벌씩 고르다 보니<br>
+      브랜드마다 제각각인 사이즈 표기가 너무 헷갈렸어요.<br>
+      똑같은 고민을 하는 엄마들을 위해 만든 <b>엄마표 사이즈 파인더</b>예요.
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--quiet);letter-spacing:0.06em;">간단 사용법</div>
+    <div class="help-step">
+      <div class="help-step-num">1</div>
+      <div class="help-step-body"><strong>키 · 몸무게 · 나이 입력 (최대 5명)</strong>0M~8Y 체형 분석(WHO·질병관리청)과 성장 예측(+3M~+12M)을 한 번에 계산해요.</div>
+    </div>
+    <div class="help-step">
+      <div class="help-step-num">2</div>
+      <div class="help-step-body"><strong>브랜드 선택 팝업 &amp; 45곳 비교</strong><b>브랜드 선택</b>으로 원하는 곳만 콕 골라 보고, ★ 즐겨찾기·작아요/커요 피드백이 추천에 바로 반영돼요.</div>
+    </div>
+    <div class="help-step">
+      <div class="help-step-num">3</div>
+      <div class="help-step-body"><strong>내 아이 옷장 &amp; 신발 19곳 역검색</strong>실측이 어려울 땐 지금 잘 입는 옷(옷장 담기)·편한 신발(어그·씨카이런·아띠패스 등) 기준으로 바로 환산해요.</div>
+    </div>
+    <div class="help-step">
+      <div class="help-step-num">4</div>
+      <div class="help-step-body"><strong>피팅 스크랩 (4장) &amp; 카드 공유</strong>아기·옷 사진 겹쳐 보기 결과를 앨범에 비교하고, 공유 아이콘으로 체형 카드를 저장해 보내요.</div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--faint);padding-top:4px;">Made by 레철이 · 2026 All Rights Reserved.</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const BRANDS = [
+    // 국내 (12)
+    {
+      id: "agabang", name: "아가방", group: "국내",
+      rule: "호칭 숫자보다 작은 키 기준 (100호=92cm)",
+      fitTag: "약간 작게 나옴", fitTone: "warn", offset: 0,
+      sizes: [
+        { label: "50호 (신생아)", min: 48, max: 55, mid: 52, age: "0~1M · ~4kg" },
+        { label: "60호", min: 55, max: 62, mid: 59, age: "1~3M · 4~6kg" },
+        { label: "70호", min: 62, max: 68, mid: 65, age: "3~7M · 6~8kg" },
+        { label: "75호", min: 68, max: 74, mid: 72, age: "7~10M" },
+        { label: "80호", min: 74, max: 80, mid: 76, age: "9~12개월" },
+        { label: "90호", min: 80, max: 88, mid: 84, age: "12~24개월" },
+        { label: "100호", min: 88, max: 96, mid: 92, age: "3세 · ~13.7kg" },
+        { label: "110호", min: 96, max: 105, mid: 101, age: "4세 · ~15.7kg" },
+        { label: "120호", min: 105, max: 115, mid: 110, age: "5세 · ~19.7kg" }
+      ]
+    },
+    {
+      id: "bebedepino", name: "베베드피노", group: "국내",
+      rule: "베이비 품 넉넉함 · 기저귀 핏 여유",
+      fitTag: "여유 있게 나옴", fitTone: "ok", offset: -1,
+      sizes: [
+        { label: "85", min: 74, max: 85, mid: 80, age: "6~12개월" },
+        { label: "90", min: 85, max: 92, mid: 88, age: "12~24개월" },
+        { label: "100", min: 92, max: 101, mid: 97, age: "24~36개월" },
+        { label: "110", min: 101, max: 111, mid: 106, age: "3~5세" },
+        { label: "120", min: 111, max: 121, mid: 116, age: "5~6세" }
+      ]
+    },
+    {
+      id: "happyprince", name: "해피프린스", group: "국내",
+      rule: "아우터·코트 넉넉 / 양말·보넷은 월령 표기",
+      fitTag: "정사이즈", fitTone: "", offset: 0,
+      sizes: [
+        { label: "S (80)", min: 70, max: 80, mid: 76, age: "6~12개월" },
+        { label: "M (90)", min: 80, max: 88, mid: 85, age: "12~24개월" },
+        { label: "L (100)", min: 88, max: 98, mid: 94, age: "24~36개월" },
+        { label: "XL (110)", min: 98, max: 108, mid: 104, age: "3~4세" },
+        { label: "XXL (120)", min: 108, max: 118, mid: 114, age: "4~5세" }
+      ]
+    },
+    {
+      id: "moimoln", name: "모이몰른", group: "국내",
+      rule: "일반복 정사이즈 · 후라이스 내의는 품 좁고 길이 김",
+      fitTag: "내의 품 슬림", fitTone: "warn", offset: 0.5,
+      catNote: { inner: "후라이스는 품이 좁아 1업 추천" },
+      sizes: [
+        { label: "60", min: 52, max: 62, mid: 58, age: "0~3M · ~6kg" },
+        { label: "70", min: 62, max: 68, mid: 65, age: "3~6M · 6~8kg" },
+        { label: "75", min: 68, max: 72, mid: 70, age: "6~9M · 8~9kg" },
+        { label: "80", min: 72, max: 80, mid: 77, age: "9~12M" },
+        { label: "90", min: 80, max: 89, mid: 85, age: "12~24개월" },
+        { label: "100", min: 89, max: 99, mid: 95, age: "24~36개월" },
+        { label: "110", min: 99, max: 109, mid: 105, age: "3~4세" },
+        { label: "120", min: 109, max: 119, mid: 115, age: "5~6세" }
+      ]
+    },
+    {
+      id: "toptenkids", name: "탑텐키즈", group: "국내",
+      rule: "베이비·키즈 호수=기준 신장(cm)",
+      fitTag: "편한 정사이즈", fitTone: "ok", offset: -0.5,
+      sizes: [
+        { label: "80", min: 73, max: 83, mid: 79, age: "12~18개월" },
+        { label: "90", min: 83, max: 93, mid: 89, age: "18~24개월" },
+        { label: "100", min: 93, max: 103, mid: 99, age: "3~4세" },
+        { label: "110", min: 103, max: 113, mid: 109, age: "4~5세" },
+        { label: "120", min: 113, max: 123, mid: 119, age: "6~7세" }
+      ]
+    },
+    {
+      id: "bluedog", name: "블루독", group: "국내",
+      rule: "한 치수 정도 슬림하게 나옴",
+      fitTag: "작게 나옴", fitTone: "bad", offset: 2,
+      sizes: [
+        { label: "85", min: 70, max: 77, mid: 75, age: "12개월" },
+        { label: "90", min: 77, max: 85, mid: 81, age: "18개월" },
+        { label: "100", min: 85, max: 94, mid: 90, age: "2~3세" },
+        { label: "110", min: 94, max: 104, mid: 99, age: "3~4세" },
+        { label: "120", min: 104, max: 114, mid: 109, age: "5세" },
+        { label: "130", min: 114, max: 124, mid: 119, age: "6~7세" }
+      ]
+    },
+    {
+      id: "minkmui", name: "밍크뮤", group: "국내",
+      rule: "전반적으로 슬림 · 한 사이즈 업 흔함",
+      fitTag: "작게 나옴", fitTone: "bad", offset: 2,
+      sizes: [
+        { label: "60 (3M)", min: 52, max: 60, mid: 57, age: "0~3M" },
+        { label: "70 (6M)", min: 60, max: 66, mid: 63, age: "3~6M" },
+        { label: "75 (9M)", min: 66, max: 70, mid: 68, age: "6~9M" },
+        { label: "85", min: 70, max: 77, mid: 75, age: "12M" },
+        { label: "90", min: 77, max: 85, mid: 81, age: "18개월" },
+        { label: "100", min: 85, max: 93, mid: 89, age: "24~36개월" },
+        { label: "110", min: 93, max: 102, mid: 97, age: "3~4세" },
+        { label: "120", min: 102, max: 112, mid: 107, age: "5세" }
+      ]
+    },
+    {
+      id: "absorba", name: "압소바", group: "국내",
+      rule: "아가방 대비 품은 약간 슬림, 내의는 신축성 좋음",
+      fitTag: "내의 정사이즈", fitTone: "", offset: 0.5,
+      sizes: [
+        { label: "50 (NB)", min: 48, max: 54, mid: 51, age: "신생아" },
+        { label: "60 (3M)", min: 54, max: 62, mid: 58, age: "0~3M" },
+        { label: "70 (6M)", min: 62, max: 68, mid: 65, age: "3~6M" },
+        { label: "75 (9M)", min: 68, max: 71, mid: 70, age: "6~9M" },
+        { label: "80", min: 71, max: 79, mid: 76, age: "9~12M" },
+        { label: "85", min: 79, max: 84, mid: 82, age: "12~18개월" },
+        { label: "90", min: 84, max: 90, mid: 87, age: "18~24개월" },
+        { label: "100", min: 90, max: 98, mid: 94, age: "2~3세" },
+        { label: "110", min: 98, max: 106, mid: 102, age: "3~4세" }
+      ]
+    },
+    {
+      id: "ettoi", name: "에뜨와", group: "국내",
+      rule: "2Y=100호 대응 · 백화점 라인 정사이즈",
+      fitTag: "정사이즈", fitTone: "", offset: 0,
+      sizes: [
+        { label: "60 (3M)", min: 52, max: 61, mid: 57, age: "0~3M" },
+        { label: "70 (6M)", min: 61, max: 67, mid: 64, age: "3~6M" },
+        { label: "75 (9M)", min: 67, max: 71, mid: 69, age: "6~9M" },
+        { label: "80 (12M)", min: 71, max: 79, mid: 76, age: "12M" },
+        { label: "90 (18M)", min: 79, max: 87, mid: 84, age: "18개월" },
+        { label: "100 (2Y)", min: 87, max: 96, mid: 92, age: "2~3세" },
+        { label: "110 (3Y)", min: 96, max: 105, mid: 101, age: "3~4세" },
+        { label: "120 (4Y)", min: 105, max: 114, mid: 110, age: "4~5세" }
+      ]
+    },
+    {
+      id: "organicmom", name: "오가닉맘", group: "국내",
+      rule: "하의가 레깅스 핏으로 좁고 상의는 커요",
+      fitTag: "하의 슬림", fitTone: "warn", offset: 0.5,
+      catNote: { bottom: "하의 품이 좁아 1업 추천", inner: "세탁 수축 감안해 1업 추천" },
+      sizes: [
+        { label: "60", min: 52, max: 62, mid: 57, age: "0~3M" },
+        { label: "70", min: 62, max: 68, mid: 65, age: "3~6M" },
+        { label: "75", min: 68, max: 72, mid: 70, age: "6~9M" },
+        { label: "80", min: 72, max: 80, mid: 77, age: "9~12M" },
+        { label: "90", min: 80, max: 88, mid: 85, age: "12~24개월" },
+        { label: "100", min: 88, max: 96, mid: 92, age: "2~3세" },
+        { label: "110", min: 96, max: 105, mid: 101, age: "3~4세" },
+        { label: "120", min: 105, max: 115, mid: 110, age: "5세" }
+      ]
+    },
+    {
+      id: "chouchou", name: "슈슈앤크라", group: "국내",
+      rule: "허리·품이 전반적으로 작고 슬림한 핏",
+      fitTag: "작게 나옴", fitTone: "bad", offset: 2.5,
+      sizes: [
+        { label: "12M", min: 68, max: 75, mid: 72, age: "~8kg" },
+        { label: "18M", min: 75, max: 81, mid: 78, age: "~9.5kg" },
+        { label: "24M", min: 81, max: 87, mid: 84, age: "~11kg" },
+        { label: "3Y", min: 87, max: 93, mid: 90, age: "~12.5kg" },
+        { label: "4Y", min: 93, max: 100, mid: 97, age: "~14.5kg" },
+        { label: "6Y", min: 100, max: 112, mid: 107, age: "~18kg" }
+      ]
+    },
+    {
+      id: "dongdaemun", name: "동대문·마켓 호수", group: "국내",
+      rule: "관습 호수(3·5·7·9호) · 브랜드별 편차 큼",
+      fitTag: "실측 확인 권장", fitTone: "warn", offset: 0,
+      sizes: [
+        { label: "XS (1~3호)", min: 70, max: 81, mid: 77, age: "12~18개월" },
+        { label: "S (3호)", min: 81, max: 89, mid: 85, age: "2세 전후" },
+        { label: "M (5호)", min: 89, max: 99, mid: 94, age: "3~4세" },
+        { label: "L (7호)", min: 99, max: 106, mid: 103, age: "4~5세" },
+        { label: "XL (9호)", min: 106, max: 115, mid: 111, age: "5~6세" },
+        { label: "JS (11호)", min: 115, max: 121, mid: 118, age: "6~7세" }
+      ]
+    },
+
+    // SPA·해외 (7)
+    {
+      id: "zara", name: "자라키즈", group: "SPA·해외",
+      rule: "유럽 기준 · 숫자 = 맞는 키 상한(cm)",
+      fitTag: "팔다리 길고 슬림", fitTone: "warn", offset: 0,
+      sizes: [
+        { label: "56cm (0-1M)", min: 48, max: 56, mid: 52, age: "0~1M" },
+        { label: "62cm (1-3M)", min: 56, max: 62, mid: 59, age: "1~3M" },
+        { label: "68cm (3-6M)", min: 62, max: 68, mid: 65, age: "3~6M" },
+        { label: "74cm (6-9M)", min: 68, max: 74, mid: 71, age: "6~9M" },
+        { label: "80cm (9-12M)", min: 74, max: 80, mid: 77, age: "9~12M" },
+        { label: "86cm (12-18M)", min: 80, max: 86, mid: 83, age: "12~18개월" },
+        { label: "92cm (18-24M)", min: 86, max: 92, mid: 89, age: "18~24개월" },
+        { label: "98cm (2-3Y)", min: 92, max: 98, mid: 95, age: "2~3세" },
+        { label: "104cm (3-4Y)", min: 98, max: 104, mid: 101, age: "3~4세" },
+        { label: "110cm (4-5Y)", min: 104, max: 110, mid: 107, age: "4~5세" },
+        { label: "116cm (5-6Y)", min: 110, max: 116, mid: 113, age: "5~6세" }
+      ]
+    },
+    {
+      id: "hm", name: "H&M 베이비·키즈", group: "SPA·해외",
+      rule: "유럽 기준 · 숫자 = 맞는 키 상한(cm)",
+      fitTag: "92까지 기저귀핏 선택", fitTone: "", offset: 0,
+      sizes: [
+        { label: "56 (1-2M)", min: 48, max: 56, mid: 52, age: "1~2M" },
+        { label: "62 (2-4M)", min: 56, max: 62, mid: 59, age: "2~4M" },
+        { label: "68 (4-6M)", min: 62, max: 68, mid: 65, age: "4~6M" },
+        { label: "74 (6-9M)", min: 68, max: 74, mid: 71, age: "6~9M" },
+        { label: "80 (9-12M)", min: 74, max: 80, mid: 77, age: "9~12M" },
+        { label: "86 (12-18M)", min: 80, max: 86, mid: 83, age: "12~18개월" },
+        { label: "92 (1½-2Y)", min: 86, max: 92, mid: 89, age: "1.5~2세" },
+        { label: "98 (2-3Y)", min: 92, max: 98, mid: 95, age: "2~3세" },
+        { label: "104 (3-4Y)", min: 98, max: 104, mid: 101, age: "3~4세" },
+        { label: "110 (4-5Y)", min: 104, max: 110, mid: 107, age: "4~5세" },
+        { label: "116 (5-6Y)", min: 110, max: 116, mid: 113, age: "5~6세" }
+      ]
+    },
+    {
+      id: "uniqlo", name: "유니클로 베이비·키즈", group: "SPA·해외",
+      rule: "숫자 = 범위의 가운데 값 (100=95~105cm)",
+      fitTag: "자라보다 넉넉함", fitTone: "ok", offset: -1,
+      sizes: [
+        { label: "60", min: 55, max: 65, mid: 60, age: "0~3M" },
+        { label: "70", min: 65, max: 75, mid: 70, age: "3~6M" },
+        { label: "80", min: 75, max: 85, mid: 80, age: "12~18M" },
+        { label: "90", min: 85, max: 95, mid: 90, age: "18~24개월" },
+        { label: "100", min: 95, max: 105, mid: 100, age: "3~4세" },
+        { label: "110", min: 105, max: 115, mid: 110, age: "4~5세" },
+        { label: "120", min: 115, max: 125, mid: 120, age: "6~7세" }
+      ]
+    },
+    {
+      id: "muji", name: "무인양품 (MUJI)", group: "SPA·해외",
+      rule: "일본 기준 · 품이 편안하고 면 수축 약간 있음",
+      fitTag: "편한 정사이즈", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "80", min: 75, max: 85, mid: 80, age: "11kg 전후" },
+        { label: "90", min: 85, max: 95, mid: 90, age: "13kg 전후" },
+        { label: "100", min: 95, max: 105, mid: 100, age: "3~4세" },
+        { label: "110", min: 105, max: 115, mid: 110, age: "4~5세" },
+        { label: "120", min: 115, max: 125, mid: 120, age: "6~7세" }
+      ]
+    },
+    {
+      id: "carters", name: "카터스 (US)", group: "SPA·해외",
+      rule: "M=기저귀 여유 · T=걷는 아이 슬림핏",
+      fitTag: "정사이즈~슬림", fitTone: "", offset: 0.5,
+      sizes: [
+        { label: "NB", min: 46, max: 55, mid: 51, age: "2.7~4.1kg" },
+        { label: "3M", min: 55, max: 61, mid: 58, age: "4.1~5.7kg" },
+        { label: "6M", min: 61, max: 69, mid: 65, age: "5.7~7.5kg" },
+        { label: "9M", min: 69, max: 72, mid: 71, age: "7.5~9.3kg" },
+        { label: "12M", min: 72, max: 76, mid: 74, age: "9.3~11.1kg" },
+        { label: "18M", min: 76, max: 81, mid: 79, age: "11.1~12.5kg" },
+        { label: "24M", min: 81, max: 86.5, mid: 84, age: "12.5~13.6kg" },
+        { label: "2T", min: 86.5, max: 92.5, mid: 90, age: "13.2~14.1kg" },
+        { label: "3T", min: 92.5, max: 98, mid: 95, age: "14.1~15.4kg" },
+        { label: "4T", min: 98, max: 105.5, mid: 102, age: "15.4~17.2kg" },
+        { label: "5T", min: 105.5, max: 112, mid: 109, age: "17.2~19.1kg" }
+      ]
+    },
+    {
+      id: "gapkids", name: "갭키즈 (GAP)", group: "SPA·해외",
+      rule: "미국 직구 기준 · 18-24M 다음이 2T(2Y)",
+      fitTag: "살짝 슬림", fitTone: "warn", offset: 1,
+      sizes: [
+        { label: "0-3M", min: 48, max: 58, mid: 53, age: "3~5.5kg" },
+        { label: "3-6M", min: 58, max: 66, mid: 62, age: "5.5~7.5kg" },
+        { label: "6-12M", min: 66, max: 74, mid: 70, age: "7.5~10kg" },
+        { label: "12-18M", min: 74, max: 79, mid: 77, age: "10~12kg" },
+        { label: "18-24M", min: 79, max: 84, mid: 82, age: "12~13.5kg" },
+        { label: "2T (2Y)", min: 84, max: 91, mid: 88, age: "13~14kg" },
+        { label: "3T (3Y)", min: 91, max: 99, mid: 95, age: "14~15.5kg" },
+        { label: "4T (4Y)", min: 99, max: 107, mid: 103, age: "15.5~17.5kg" },
+        { label: "5T (5Y)", min: 107, max: 114, mid: 110, age: "17.5~19.5kg" }
+      ]
+    },
+    {
+      id: "soye", name: "소예 (SOYE)", group: "국내",
+      rule: "도매 표준 XS~JL · 베이비 라인은 12M·18M",
+      fitTag: "정사이즈", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "12M", min: 70, max: 75, mid: 73, age: "8~10kg" },
+        { label: "18M / XS(3호)", min: 75, max: 85, mid: 80, age: "9~12kg" },
+        { label: "S (5호·90)", min: 85, max: 95, mid: 90, age: "12~14kg" },
+        { label: "M (7호·100)", min: 95, max: 105, mid: 100, age: "14~17kg" },
+        { label: "L (9호·110)", min: 105, max: 115, mid: 110, age: "17~20kg" },
+        { label: "XL (11호·120)", min: 115, max: 125, mid: 120, age: "20~24kg" }
+      ]
+    },
+    {
+      id: "mimiunni", name: "미미언니", group: "국내",
+      rule: "XS~XXL · 88cm·14kg 모델 S 정핏 기준",
+      fitTag: "정사이즈", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XS (3호)", min: 75, max: 84, mid: 80, age: "12~20개월" },
+        { label: "S (5호)", min: 84, max: 93, mid: 89, age: "2~3세" },
+        { label: "M (7호)", min: 93, max: 102, mid: 98, age: "3~4세" },
+        { label: "L (9호)", min: 102, max: 110, mid: 106, age: "4~5세" },
+        { label: "XL (11호)", min: 110, max: 118, mid: 114, age: "5~6세" },
+        { label: "XXL (13호)", min: 118, max: 127, mid: 123, age: "7~8세" }
+      ]
+    },
+    {
+      id: "dailybebe", name: "데일리베베", group: "국내",
+      rule: "등원룩 상하세트 인기 · XS~XL·JS~JL",
+      fitTag: "정사이즈", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XS", min: 75, max: 85, mid: 80, age: "12~24개월" },
+        { label: "S", min: 85, max: 95, mid: 90, age: "2~3세" },
+        { label: "M", min: 95, max: 105, mid: 100, age: "3~4세" },
+        { label: "L", min: 105, max: 115, mid: 110, age: "5~6세" },
+        { label: "XL", min: 115, max: 125, mid: 120, age: "7~8세" }
+      ]
+    },
+    {
+      id: "atteatte", name: "아떼아떼", group: "국내",
+      rule: "국내 아동복 표준 XS~XL (상품별 실측 확인 권장)",
+      fitTag: "표준 기준", fitTone: "", offset: 0,
+      sizes: [
+        { label: "XS (80)", min: 75, max: 85, mid: 80, age: "12~24개월" },
+        { label: "S (90)", min: 85, max: 95, mid: 90, age: "2~3세" },
+        { label: "M (100)", min: 95, max: 105, mid: 100, age: "3~4세" },
+        { label: "L (110)", min: 105, max: 115, mid: 110, age: "5~6세" },
+        { label: "XL (120)", min: 115, max: 125, mid: 120, age: "7~8세" }
+      ]
+    },
+    {
+      id: "bbimppoyo", name: "삠뽀요", group: "국내",
+      rule: "실측 상의기장 짧은 편 (90 기준 기장 30·가슴 30cm) · 1업 흔함",
+      fitTag: "작게 나옴", fitTone: "bad", offset: 2,
+      sizes: [
+        { label: "XS (80)", min: 75, max: 85, mid: 80, age: "12~24개월" },
+        { label: "S (90)", min: 85, max: 95, mid: 90, age: "2~3세" },
+        { label: "M (100)", min: 95, max: 105, mid: 100, age: "3~4세" },
+        { label: "L (110)", min: 105, max: 115, mid: 110, age: "5~6세" },
+        { label: "XL (120)", min: 115, max: 125, mid: 120, age: "7~8세" }
+      ]
+    },
+    {
+      id: "aosta", name: "아오스타 (AOSTA)", group: "국내",
+      rule: "기본 S(70)~XXL(110) · 니트·슈트 라인 별도 표기",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "S (70)", min: 55, max: 70, mid: 65, age: "0~1Y · 3~10kg" },
+        { label: "M (80)", min: 70, max: 80, mid: 75, age: "1~2Y · 7~12kg" },
+        { label: "L (90)", min: 80, max: 95, mid: 88, age: "2~3Y · 10~15kg" },
+        { label: "XL (100)", min: 90, max: 105, mid: 98, age: "3~4Y · 12~18kg" },
+        { label: "XXL (110)", min: 100, max: 115, mid: 108, age: "4~5Y · 15~24kg" }
+      ]
+    },
+    {
+      id: "soybean", name: "소이빈 (SOYBEAN)", group: "국내",
+      rule: "리뉴얼 차트 기준 · XS~XL · 주니어 JS~JL",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XS", min: 70, max: 80, mid: 75, age: "~11kg" },
+        { label: "S", min: 80, max: 90, mid: 85, age: "~13kg" },
+        { label: "M", min: 90, max: 100, mid: 95, age: "~15kg" },
+        { label: "L", min: 100, max: 110, mid: 105, age: "~19kg" },
+        { label: "XL", min: 110, max: 122, mid: 116, age: "~24kg" },
+        { label: "JS", min: 123, max: 130, mid: 126, age: "30kg" },
+        { label: "JM", min: 130, max: 138, mid: 134, age: "36kg" },
+        { label: "JL", min: 139, max: 147, mid: 143, age: "41kg" }
+      ]
+    },
+    {
+      id: "pepper", name: "페퍼 (pepper)", group: "국내",
+      rule: "남대문 아동복 공식 차트 · XS~XL",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XS", min: 80, max: 87, mid: 84, age: "80~87cm" },
+        { label: "S", min: 88, max: 93, mid: 91, age: "88~93cm" },
+        { label: "M", min: 93, max: 103, mid: 98, age: "93~103cm" },
+        { label: "L", min: 103, max: 112, mid: 108, age: "103~112cm" },
+        { label: "XL", min: 112, max: 123, mid: 118, age: "112~123cm" }
+      ]
+    },
+    {
+      id: "con", name: "콘 (con)", group: "국내",
+      rule: "남대문 아동복 · 1호(XXS)~4호(M)",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "1호 (XXS)", min: 66, max: 77, mid: 72, age: "6~12M" },
+        { label: "2호 (XS)", min: 78, max: 87, mid: 83, age: "1~2Y" },
+        { label: "3호 (S)", min: 88, max: 96, mid: 92, age: "2~3Y" },
+        { label: "4호 (M)", min: 97, max: 107, mid: 102, age: "3Y+" }
+      ]
+    },
+    {
+      id: "our_brand", name: "아워 (OUR)", group: "국내",
+      rule: "S 90~100 ~ JXL 155~165",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "S", min: 90, max: 100, mid: 95, age: "90~100cm" },
+        { label: "M", min: 100, max: 107, mid: 104, age: "100~107cm" },
+        { label: "L", min: 107, max: 115, mid: 111, age: "107~115cm" },
+        { label: "XL", min: 115, max: 125, mid: 120, age: "115~125cm" },
+        { label: "JS", min: 125, max: 135, mid: 130, age: "125~135cm" },
+        { label: "JM", min: 135, max: 145, mid: 140, age: "135~145cm" },
+        { label: "JL", min: 145, max: 155, mid: 150, age: "145~155cm" }
+      ]
+    },
+    {
+      id: "ottebebe", name: "오뜨베베", group: "국내",
+      rule: "넉넉한 핏 출시 · 개월수·키 기준 정사이즈 추천",
+      fitTag: "여유 핏", fitTone: "ok", offset: -0.5,
+      sizes: [
+        { label: "XS", min: 75, max: 85, mid: 80, age: "6M~2Y" },
+        { label: "S", min: 85, max: 95, mid: 90, age: "2~3Y" },
+        { label: "M", min: 95, max: 105, mid: 100, age: "3~4Y" },
+        { label: "L", min: 105, max: 115, mid: 110, age: "4~5Y" },
+        { label: "XL", min: 110, max: 120, mid: 115, age: "6~7Y" }
+      ]
+    },
+    {
+      id: "melmel", name: "멜멜 (melmel)", group: "국내",
+      rule: "XXS(80)~XL(130) · 키·몸무게 공식 표",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XXS (80)", min: 72, max: 80, mid: 76, age: "8~11kg · 1~2Y" },
+        { label: "XS (90)", min: 80, max: 92, mid: 86, age: "11~14kg · 2~3Y" },
+        { label: "S (100)", min: 92, max: 100, mid: 96, age: "14~18kg · 4~5Y" },
+        { label: "M (110)", min: 100, max: 108, mid: 104, age: "18~22kg · 5~6Y" },
+        { label: "L (120)", min: 108, max: 116, mid: 112, age: "22~26kg · 6~7Y" },
+        { label: "XL (130)", min: 116, max: 125, mid: 121, age: "26~30kg · 7~8Y" }
+      ]
+    },
+    {
+      id: "dgreen", name: "디그린 (d'green)", group: "국내",
+      rule: "5호~13호 · 루즈핏 원하면 1업 추천",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "5호 S (90)", min: 85, max: 90, mid: 88, age: "11~13kg" },
+        { label: "7호 M (100)", min: 90, max: 100, mid: 95, age: "13~15kg" },
+        { label: "9호 L (110)", min: 100, max: 110, mid: 105, age: "15~17kg" },
+        { label: "11호 XL (120)", min: 110, max: 120, mid: 115, age: "17~20kg" },
+        { label: "13호 XXL (130)", min: 120, max: 130, mid: 125, age: "20~25kg" }
+      ]
+    },
+    {
+      id: "peachpeach", name: "피치피치", group: "국내",
+      rule: "XS~XL · 주니어 JS 공식 표",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XS", min: 80, max: 90, mid: 85, age: "10~13kg" },
+        { label: "S", min: 90, max: 100, mid: 95, age: "13~16kg" },
+        { label: "M", min: 100, max: 110, mid: 105, age: "16~19kg" },
+        { label: "L", min: 110, max: 120, mid: 115, age: "19~22kg" },
+        { label: "XL", min: 120, max: 130, mid: 125, age: "22~25kg" },
+        { label: "JS", min: 130, max: 140, mid: 135, age: "25~28kg" }
+      ]
+    },
+    {
+      id: "bonito", name: "보니토 (BONITO)", group: "국내",
+      rule: "12M·XS~JM · 통통한 체형 1업 추천 (모델 94.5cm·12.7kg S)",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "12M", min: 68, max: 79, mid: 74, age: "6~12M" },
+        { label: "XS (3호)", min: 80, max: 85, mid: 83, age: "80~85cm" },
+        { label: "S (5호)", min: 85, max: 95, mid: 90, age: "85~95cm" },
+        { label: "M (7호)", min: 95, max: 105, mid: 100, age: "95~105cm" },
+        { label: "L (9호)", min: 105, max: 115, mid: 110, age: "105~115cm" },
+        { label: "XL (11호)", min: 115, max: 125, mid: 120, age: "115~125cm" },
+        { label: "JS (13호)", min: 125, max: 135, mid: 130, age: "125~135cm" },
+        { label: "JM (15호)", min: 135, max: 140, mid: 138, age: "135~140cm" }
+      ]
+    },
+    {
+      id: "goyu", name: "고유 (GO)", group: "국내",
+      rule: "XS~XL · 주니어 JS~JL 공식 표",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "XS", min: 85, max: 90, mid: 88, age: "10~15kg" },
+        { label: "S", min: 95, max: 100, mid: 98, age: "15~17kg" },
+        { label: "M", min: 100, max: 105, mid: 103, age: "17~20kg" },
+        { label: "L", min: 105, max: 110, mid: 108, age: "20~22kg" },
+        { label: "XL", min: 110, max: 115, mid: 113, age: "22~25kg" },
+        { label: "JS", min: 115, max: 125, mid: 120, age: "25~30kg" },
+        { label: "JM", min: 125, max: 135, mid: 130, age: "30~35kg" },
+        { label: "JL", min: 135, max: 145, mid: 140, age: "35~40kg" }
+      ]
+    },
+    {
+      id: "atomeme", name: "아토메메", group: "국내",
+      rule: "1(S/80)~4(XL/110) · 루즈핏 원하면 1업",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "1 · S (80)", min: 70, max: 80, mid: 75, age: "10~18M" },
+        { label: "2 · M (90)", min: 80, max: 90, mid: 85, age: "18~24M" },
+        { label: "3 · L (100)", min: 90, max: 100, mid: 95, age: "24~36M" },
+        { label: "4 · XL (110)", min: 100, max: 110, mid: 105, age: "36~48M" }
+      ]
+    },
+    {
+      id: "bbb_hanbok", name: "BBB (기본한복 실측)", group: "국내",
+      rule: "한복 실측 기준 (모델 105cm·15.5kg #M 착용)",
+      fitTag: "실측 반영", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "S", min: 82, max: 96, mid: 90, age: "총장55·반품29·어깨23·소매29" },
+        { label: "M", min: 96, max: 108, mid: 103, age: "총장60·반품30·어깨24·소매34" },
+        { label: "L", min: 108, max: 118, mid: 113, age: "총장67·반품33·어깨26·소매37" },
+        { label: "XL", min: 118, max: 128, mid: 123, age: "총장72·반품35·어깨28·소매40" },
+        { label: "2XL", min: 128, max: 138, mid: 133, age: "총장74·반품37·어깨29·소매43" }
+      ]
+    },
+    {
+      id: "brdobaby", name: "브르도베이비 (TODDLER)", group: "국내",
+      rule: "공식 기준치수 · 모자49·신발130~150 병기",
+      fitTag: "공식 표", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "90호 (24M)", min: 80, max: 85, mid: 83, age: "11~13kg · 18~24M" },
+        { label: "100호 (3Y)", min: 90, max: 95, mid: 93, age: "13~15kg · 24~36M" },
+        { label: "110~120호 (4Y)", min: 95, max: 105, mid: 100, age: "15~18kg · 3~4Y" }
+      ]
+    },
+    {
+      id: "rototobebe", name: "로토토베베", group: "국내",
+      rule: "실내복·상하복 90~130호 (일부 S·M·L·XL)",
+      fitTag: "정사이즈", fitTone: "ok", offset: 0,
+      sizes: [
+        { label: "90 (S)", min: 82, max: 91, mid: 87, age: "18~24개월" },
+        { label: "100 (M)", min: 91, max: 100, mid: 96, age: "2~3세" },
+        { label: "110 (L)", min: 100, max: 110, mid: 105, age: "3~5세" },
+        { label: "120 (XL)", min: 110, max: 120, mid: 115, age: "5~6세" },
+        { label: "130", min: 120, max: 130, mid: 125, age: "7~8세" }
+      ]
+    },
+    {
+      id: "concretebread", name: "콘크리트브레드", group: "국내",
+      rule: "국내 아동복 표준 호수 기준 (상품별 실측 확인 권장)",
+      fitTag: "표준 기준", fitTone: "", offset: 0,
+      sizes: [
+        { label: "XS (80)", min: 75, max: 85, mid: 80, age: "12~24개월" },
+        { label: "S (90)", min: 85, max: 95, mid: 90, age: "2~3세" },
+        { label: "M (100)", min: 95, max: 105, mid: 100, age: "3~4세" },
+        { label: "L (110)", min: 105, max: 115, mid: 110, age: "5~6세" },
+        { label: "XL (120)", min: 115, max: 125, mid: 120, age: "7~8세" }
+      ]
+    },
+    {
+      id: "konny", name: "코니 (Konny)", group: "국내",
+      rule: "2026 신기준 키 표기 · 예전보다 여유로운 핏",
+      fitTag: "여유 핏", fitTone: "ok", offset: -0.5,
+      sizes: [
+        { label: "60", min: 50, max: 60, mid: 55, age: "4~6kg · 0~3M" },
+        { label: "70", min: 60, max: 70, mid: 65, age: "6~9kg · 3~9M" },
+        { label: "80", min: 70, max: 80, mid: 75, age: "9~11kg" },
+        { label: "90", min: 80, max: 90, mid: 85, age: "11~13kg" },
+        { label: "100", min: 90, max: 100, mid: 95, age: "13~16kg" },
+        { label: "110", min: 100, max: 110, mid: 105, age: "16~19kg" },
+        { label: "120", min: 110, max: 120, mid: 115, age: "19~23kg" },
+        { label: "130", min: 120, max: 130, mid: 125, age: "23~27kg" }
+      ]
+    },
+    {
+      id: "polo_baby", name: "폴로 베이비 (NB~24M)", group: "SPA·해외",
+      rule: "신생아~24개월 · 24M보다 키즈 2T가 한 단계 커요",
+      fitTag: "작게 나옴", fitTone: "bad", offset: 2,
+      sizes: [
+        { label: "NB", min: 48, max: 54, mid: 51, age: "~3.8kg" },
+        { label: "3M", min: 54, max: 62, mid: 58, age: "4~6kg" },
+        { label: "6M", min: 62, max: 68, mid: 65, age: "6~8kg" },
+        { label: "9M", min: 68, max: 72, mid: 70, age: "8~9kg" },
+        { label: "12M", min: 72, max: 76, mid: 74, age: "9~11kg" },
+        { label: "18M", min: 75, max: 81, mid: 78, age: "11~12kg" },
+        { label: "24M", min: 81, max: 86, mid: 84, age: "12~13kg" }
+      ]
+    },
+    {
+      id: "polo_kids", name: "폴로 키즈 (2T~7)", group: "SPA·해외",
+      rule: "목선 좁고 팔 길음 · 2T는 24M보다 큼, 7세부터 남녀 구분",
+      fitTag: "작게 나옴", fitTone: "bad", offset: 1.5,
+      sizes: [
+        { label: "2T", min: 86, max: 91, mid: 89, age: "13~14kg" },
+        { label: "3T", min: 91, max: 99, mid: 95, age: "14~15.5kg" },
+        { label: "4T", min: 99, max: 107, mid: 103, age: "15.5~17.5kg" },
+        { label: "XS (5)", min: 107, max: 115, mid: 111, age: "5세" },
+        { label: "S (6~7)", min: 115, max: 128, mid: 121, age: "6~7세" }
+      ]
+    },
+
+    // 스포츠 (3)
+    {
+      id: "nike", name: "나이키 키즈", group: "스포츠",
+      rule: "4T까지 토들러 · 그 이상은 숫자 키즈 라인(4·5·6)",
+      fitTag: "슬림·기장 보통", fitTone: "", offset: 0.5,
+      sizes: [
+        { label: "18M", min: 75, max: 81, mid: 79, age: "12~18개월" },
+        { label: "2T", min: 81, max: 88, mid: 85, age: "18~24개월" },
+        { label: "3T", min: 88, max: 95, mid: 92, age: "2~3세" },
+        { label: "4T / 4(XS)", min: 95, max: 104, mid: 100, age: "3~4세" },
+        { label: "5", min: 104, max: 112, mid: 108, age: "4~5세" },
+        { label: "6", min: 112, max: 120, mid: 116, age: "5~6세" }
+      ]
+    },
+    {
+      id: "adidas", name: "아디다스 키즈", group: "스포츠",
+      rule: "국내 유통판 기준 넉넉한 루즈핏 많음",
+      fitTag: "여유 있게 나옴", fitTone: "ok", offset: -1.5,
+      sizes: [
+        { label: "80", min: 73, max: 82, mid: 78, age: "12~18개월" },
+        { label: "90", min: 82, max: 93, mid: 88, age: "18~24개월" },
+        { label: "100", min: 93, max: 103, mid: 98, age: "3~4세" },
+        { label: "110", min: 103, max: 113, mid: 108, age: "4~5세" },
+        { label: "120", min: 113, max: 123, mid: 118, age: "6~7세" }
+      ]
+    },
+    {
+      id: "newbalance", name: "뉴발란스 키즈", group: "스포츠",
+      rule: "상하복·맨투맨 품 넉넉 · 활동성 위주",
+      fitTag: "편한 여유핏", fitTone: "ok", offset: -0.5,
+      sizes: [
+        { label: "90", min: 83, max: 92, mid: 88, age: "18~24개월" },
+        { label: "100", min: 92, max: 102, mid: 98, age: "3~4세" },
+        { label: "110", min: 102, max: 112, mid: 107, age: "4~5세" },
+        { label: "120", min: 112, max: 122, mid: 117, age: "6~7세" },
+        { label: "130", min: 122, max: 132, mid: 127, age: "7~8세" }
+      ]
+    }
+  ];
+
+  const REF_LEN_BY_CAT = { top: 38, bottom: 48, dress: 46 };
+
+  // Default profiles (fixed 서유리 -> 서율!)
+  const DEFAULT_PROFILES = [
+    { id: "seoyun", name: "서윤", h: 88, w: 13, age: 23 },
+    { id: "seoa", name: "서아", h: 88, w: 13, age: 23 },
+    { id: "seoyul", name: "서율", h: 88, w: 13, age: 23 }
+  ];
+
+  // WHO/KDCA combined median (50th percentile) reference table for growth/body-type check
+  const GROWTH_REF = [
+    [0, 49.5, 3.3], [3, 60.5, 6.1], [6, 66.5, 7.6], [9, 71.0, 8.6],
+    [12, 74.8, 9.3], [18, 81.5, 10.6], [24, 86.9, 11.9], [30, 91.5, 13.0],
+    [36, 95.6, 14.1], [42, 99.3, 15.1], [48, 103.0, 16.2], [54, 106.5, 17.2],
+    [60, 109.7, 18.2], [72, 115.6, 20.5], [84, 121.3, 23.0], [96, 126.7, 25.8]
+  ];
+
+  function formatAge(months) {
+    const m = Math.max(0, Math.round(Number(months) || 0));
+    return m >= 48 ? `${Math.floor(m / 12)}Y` : `${m}M`;
+  }
+
+  function interpGrowth(months) {
+    const m = Math.max(0, Math.min(96, Number(months) || 23));
+    for (let i = 0; i < GROWTH_REF.length - 1; i++) {
+      const a = GROWTH_REF[i], b = GROWTH_REF[i + 1];
+      if (m >= a[0] && m <= b[0]) {
+        const t = (m - a[0]) / (b[0] - a[0]);
+        return { h: +(a[1] + (b[1] - a[1]) * t).toFixed(1), w: +(a[2] + (b[2] - a[2]) * t).toFixed(1) };
+      }
+    }
+    const last = GROWTH_REF[GROWTH_REF.length - 1];
+    return { h: last[1], w: last[2] };
+  }
+
+  function expectedWeightForHeight(cm) {
+    for (let i = 0; i < GROWTH_REF.length - 1; i++) {
+      const a = GROWTH_REF[i], b = GROWTH_REF[i + 1];
+      if (cm >= a[1] && cm <= b[1]) {
+        const t = (cm - a[1]) / (b[1] - a[1]);
+        return a[2] + (b[2] - a[2]) * t;
+      }
+    }
+    return cm < GROWTH_REF[0][1] ? GROWTH_REF[0][2] : GROWTH_REF[GROWTH_REF.length - 1][2];
+  }
+
+  function analyzeBodyType(h, w, ageM) {
+    const ref = interpGrowth(ageM);
+    const expW = expectedWeightForHeight(h);
+    const ratio = w / expW;
+    const hDiff = h - ref.h;
+    const hWord = hDiff >= 3 ? "큰 편" : (hDiff <= -3 ? "아담한 편" : "또래 평균");
+    let label = "표준 체형", adj = 0, tip = "키 기준 정사이즈 추천";
+    if (ratio < 0.90) {
+      label = "슬림 체형"; adj = 0; tip = "품보다 기장 우선 추천";
+    } else if (ratio >= 1.16) {
+      label = "오동통 체형"; adj = 3; tip = "품·배 둘레 기준 +3cm(1업) 보정";
+    } else if (ratio >= 1.07) {
+      label = "통통 체형"; adj = 1.5; tip = "배·가슴 여유 +1.5cm 보정";
+    }
+    return { ref, hWord, label, adj, tip };
+  }
+
+  function loadProfileIds() {
+    const raw = localStorage.getItem("profile_ids");
+    if (raw) {
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      } catch (e) {}
+    }
+    return DEFAULT_PROFILES.map(p => p.id);
+  }
+
+  let profileIds = loadProfileIds();
+  let profiles = {};
+  profileIds.forEach(id => {
+    const def = DEFAULT_PROFILES.find(d => d.id === id) || { id, name: "우리 아이", h: 88, w: 13, age: 23 };
+    const saved = localStorage.getItem("profile_" + id);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        profiles[id] = {
+          id,
+          name: typeof parsed.name === "string" && parsed.name.trim() ? (parsed.name === "서유리" ? "서율" : parsed.name) : def.name,
+          h: Number(parsed.h) || def.h,
+          w: Number(parsed.w) || def.w,
+          age: (parsed.age !== undefined && !isNaN(Number(parsed.age))) ? Number(parsed.age) : def.age
+        };
+        return;
+      } catch (e) {}
+    }
+    profiles[id] = { ...def };
+  });
+
+  let activeProfile = sessionStorage.getItem("activeProfile") || profileIds[0];
+  if (!profiles[activeProfile]) activeProfile = profileIds[0];
+
+  let activeMode = sessionStorage.getItem("activeMode") || "body";
+  let activeCat = "all";
+  let activeGroup = "all";
+  let searchQuery = "";
+  let selectedBrandIds = null;
+  try {
+    const savedSel = localStorage.getItem("selectedBrandIds");
+    if (savedSel) {
+      const parsed = JSON.parse(savedSel);
+      if (Array.isArray(parsed)) selectedBrandIds = new Set(parsed);
+    }
+  } catch {}
+  let bufferCm = Number(localStorage.getItem("bufferCm") ?? 4);
+  let refFitAdj = 0;
+
+  // DOM
+  const modeBtns = document.querySelectorAll(".mode-btn");
+  const panelBody = document.getElementById("panelBody");
+  const panelReverse = document.getElementById("panelReverse");
+  const panelMeasure = document.getElementById("panelMeasure");
+  const panelShoes = document.getElementById("panelShoes");
+  const panelTryon = document.getElementById("panelTryon");
+  const panelEdit = document.getElementById("panelEdit");
+  const toggleEditBtn = document.getElementById("toggleEditBtn");
+  const closeEditBtn = document.getElementById("closeEditBtn");
+  const editNameInput = document.getElementById("editNameInput");
+  const saveNameBtn = document.getElementById("saveNameBtn");
+  const deleteProfileBtn = document.getElementById("deleteProfileBtn");
+  const addNameInput = document.getElementById("addNameInput");
+  const addProfileBtn = document.getElementById("addProfileBtn");
+  const filterSection = document.getElementById("filterSection");
+  const brandSearch = document.getElementById("brandSearch");
+  const resultsHeader = document.getElementById("resultsHeader");
+  const brandCountBadge = document.getElementById("brandCountBadge");
+  const brandList = document.getElementById("brandList");
+  const profileBar = document.getElementById("profileBar");
+  const heightInput = document.getElementById("heightInput");
+  const weightInput = document.getElementById("weightInput");
+  const ageInput = document.getElementById("ageInput");
+  const bodyTypeLabel = document.getElementById("bodyTypeLabel");
+  const bodyTypeMeta = document.getElementById("bodyTypeMeta");
+  const targetHeightDisplay = document.getElementById("targetHeightDisplay");
+  const targetNote = document.getElementById("targetNote");
+  const revHeightDisplay = document.getElementById("revHeightDisplay");
+  const revNote = document.getElementById("revNote");
+  const refBrand = document.getElementById("refBrand");
+  const refSize = document.getElementById("refSize");
+
+  brandCountBadge.textContent = `${BRANDS.length}개 브랜드`;
+
+  BRANDS.forEach(b => {
+    const opt = document.createElement("option");
+    opt.value = b.id;
+    opt.textContent = b.name;
+    refBrand.appendChild(opt);
+  });
+  refBrand.value = "zara";
+
+  function populateRefSizes() {
+    const b = BRANDS.find(x => x.id === refBrand.value) || BRANDS[0];
+    refSize.innerHTML = "";
+    b.sizes.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${s.label} (${s.min}~${s.max}cm)`;
+      refSize.appendChild(opt);
+    });
+    const bestIdx = b.sizes.findIndex(s => s.max >= 92);
+    refSize.value = bestIdx >= 0 ? bestIdx : Math.floor(b.sizes.length / 2);
+  }
+  populateRefSizes();
+
+  function saveProfileIds() {
+    localStorage.setItem("profile_ids", JSON.stringify(profileIds));
+  }
+  function saveProfile(id) {
+    const p = profiles[id];
+    localStorage.setItem("profile_" + id, JSON.stringify({ name: p.name, h: p.h, w: p.w, age: p.age }));
+  }
+
+  function renderProfileBar() {
+    profileBar.innerHTML = "";
+    profileIds.forEach(id => {
+      const p = profiles[id];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (id === activeProfile ? " active" : "");
+      btn.dataset.profile = id;
+      // Safe textContent (never innerHTML) for user-entered names!
+      btn.textContent = `${p.name} (${formatAge(p.age)} · ${p.h}cm · ${p.w}kg)`;
+      btn.addEventListener("click", () => {
+        activeProfile = id;
+        sessionStorage.setItem("activeProfile", activeProfile);
+        heightInput.value = profiles[id].h;
+        weightInput.value = profiles[id].w;
+        ageInput.value = profiles[id].age;
+        editNameInput.value = profiles[id].name;
+        renderProfileBar();
+        renderBrands();
+        if (typeof loadChildFoot === "function") loadChildFoot();
+        if (activeMode === "shoes" && typeof renderShoes === "function") renderShoes();
+        if (activeMode === "tryon") updateTryonFit(true);
+      });
+      profileBar.appendChild(btn);
+    });
+    deleteProfileBtn.classList.toggle("hidden", profileIds.length <= 1);
+    editNameInput.value = profiles[activeProfile].name;
+  }
+
+  function pickSize(brand, h) {
+    const v = localStorage.getItem("vote_" + brand.id) || "";
+    const voteAdj = v === "small" ? 3 : (v === "big" ? -3 : 0);
+    const adjusted = h + (brand.offset || 0) + voteAdj
+      + (activeCat === "outer" ? 2 : 0)
+      + (activeCat === "inner" && (brand.id === "moimoln" || brand.id === "organicmom") ? 2 : 0)
+      + (activeCat === "bottom" && brand.id === "organicmom" ? 2 : 0);
+    for (let i = 0; i < brand.sizes.length; i++) {
+      if (adjusted <= brand.sizes[i].max) return brand.sizes[i];
+    }
+    return brand.sizes[brand.sizes.length - 1];
+  }
+
+  let _toastTimer = null;
+  function showToast(msg) {
+    let el = document.getElementById("toastMsg");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "toastMsg";
+      el.className = "toast-msg";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function getTargetHeight() {
+    if (activeMode === "reverse") {
+      const b = BRANDS.find(x => x.id === refBrand.value) || BRANDS[0];
+      const s = b.sizes[Number(refSize.value)] || b.sizes[0];
+      const h = Math.round(s.mid + refFitAdj);
+      revHeightDisplay.innerHTML = `${h}<span class="unit">cm</span>`;
+      revNote.textContent = `${b.name} ${s.label} 기준 환산`;
+      return h;
+    }
+    const p = profiles[activeProfile];
+    const baseAge = Number(p.age) ?? 23;
+    const baseH = Number(p.h) || 88;
+    const baseW = Number(p.w) || 13;
+    const fDelta = typeof forecastMonths === "number" && forecastMonths > 0
+      ? Math.max(0, interpGrowth(baseAge + forecastMonths).h - interpGrowth(baseAge).h)
+      : 0;
+    const projH = Math.round((baseH + fDelta) * 10) / 10;
+    const projAge = baseAge + (typeof forecastMonths === "number" ? forecastMonths : 0);
+    const bt = analyzeBodyType(baseH, baseW, baseAge);
+    const ageLabel = formatAge(projAge);
+    if (bodyTypeLabel) bodyTypeLabel.textContent = `${bt.label} · 키 ${bt.hWord}`;
+    if (bodyTypeMeta) bodyTypeMeta.textContent = `${formatAge(baseAge)} 중앙 ${bt.ref.h}cm·${bt.ref.w}kg · ${bt.tip}`;
+    const h = Math.round(projH + bufferCm + bt.adj);
+    const titleEl = document.getElementById("targetLabelTitle");
+    if (titleEl) titleEl.textContent = fDelta > 0 ? `+${forecastMonths}M 예상 기준 신장` : "추천 기준 신장 (여유 반영)";
+    targetHeightDisplay.innerHTML = `${h}<span class="unit">cm</span>`;
+    targetNote.textContent = `${ageLabel} · ${projH}cm` + (fDelta > 0 ? ` (+${fDelta.toFixed(1)}cm 예측)` : ` · ${baseW}kg`) + (bt.adj ? ` · 체형 +${bt.adj}cm` : "") + (activeCat === "outer" ? " · 아우터 +2cm" : "");
+    // Update sticky context bar & collapsible summary badge
+    const sc = document.getElementById("stickyChild");
+    const ss = document.getElementById("stickySpecs");
+    const st = document.getElementById("stickyTarget");
+    const os = document.getElementById("optSummaryBadge");
+    if (sc) sc.textContent = p.name;
+    if (ss) ss.textContent = `${ageLabel} · ${projH}cm`;
+    if (st) st.textContent = `기준 ${h}cm`;
+    if (os) {
+      const catNames = { all: "전체", top: "상의", bottom: "하의", dress: "원피스", outer: "아우터", inner: "내의" };
+      os.textContent = `여유 +${bufferCm}cm · ${catNames[activeCat] || "전체"}` + (fDelta > 0 ? ` · +${forecastMonths}M` : "");
+    }
+    return h;
+  }
+
+  function getVote(brandId) {
+    return localStorage.getItem("vote_" + brandId) || "";
+  }
+
+  // Smart English / Korean / abbreviation search helper
+  const BRAND_ALIASES = {
+    agabang: "agabang 아가방", bebedepino: "bebedepino bbdp 베베드피노 베베", happyprince: "happyprince hp 해피프린스",
+    moimoln: "moimoln 모이몰른 모이", toptenkids: "topten toptenkids ttk 탑텐 탑텐키즈", bluedog: "bluedog bd 블루독",
+    minkmui: "minkmui mk 밍크뮤", dongdaemun: "dongdaemun ddm 동대문 보세", zarakids: "zara zarakids 자라 자라키즈",
+    hm: "hm h&m 에이치앤엠 흐앤므", uniqlo: "uniqlo uq 유니클로", carters: "carters carter 카터스",
+    absorba: "absorba 압소바", ettoi: "ettoi 에뜨와", organicmom: "organic organicmom 오가닉맘",
+    chouchou: "chouchou chouchouncra 슈슈 슈슈앤크라", muji: "muji 무인양품 무지", gapkids: "gap gapkids 갭 갭키즈",
+    polo_baby: "polo ralph lauren prl baby 폴로 랄프로렌 베이비", polo_kids: "polo ralph lauren prl kids 폴로 랄프로렌 키즈",
+    nike: "nike nk 나이키", adidas: "adidas adi 아디다스", newbalance: "newbalance nb 뉴발란스 뉴발",
+    soye: "soye 소예", mimi: "mimi mimiunni 미미언니", dailybebe: "daily dailybebe 데일리베베",
+    ateate: "ate ateate 아떼아떼", bbimpoyo: "bbimpoyo pimppoyo 삠뽀요", aosta: "aosta 아오스타",
+    rototo: "rototo rototobebe 로토토 로토토베베", concrete: "concrete concretebread 콘크리트브레드",
+    konny: "konny 코니", soybean: "soybean 소이빈", pepper: "pepper 페퍼", con: "con 콘",
+    our: "our 아워", hautebebe: "haute hautebebe 오뜨베베", melmel: "melmel 멜멜",
+    dgreen: "dgreen d'green 디그린", peach: "peach peachpeach 피치피치", bonito: "bonito 보니토",
+    go: "go goyou 고유", atomeme: "atomeme 아토메메", bbb: "bbb 한복", burdo: "burdo burdobaby 브르도베이비",
+    // Shoes
+    nike_shoe: "nike nk 나이키", nb_shoe: "newbalance nb 뉴발란스 뉴발", adidas_shoe: "adidas adi 아디다스",
+    converse_shoe: "converse cv 컨버스", vans_shoe: "vans 반스", onitsuka_shoe: "onitsuka tiger 오니츠카타이거 오니츠카",
+    skechers_shoe: "skechers 스케쳐스", crocs_shoe: "crocs 크록스", tiptoey: "tiptoey tiptoeyjoey 팁토이조이",
+    igor: "igor 이고르", minimelissa: "melissa minimelissa 미니멜리사 멜리사", saltwater: "saltwater 솔트워터",
+    hunter: "hunter 헌터 장화", ugg_kids: "ugg 어그 부츠", seekairun: "seekairun skr 씨카이런",
+    pediped: "pediped 페디페드", bebemelissa: "bebemelissa melissa 베베멜리사 멜리사",
+    attipas: "attipas 아띠패스", drmartens_kids: "drmartens dm doc martens 닥터마틴"
+  };
+  function matchesSmartSearch(item, q) {
+    if (!q) return true;
+    const norm = q.replace(/\s+/g, "").toLowerCase();
+    const hay = (item.id + " " + item.name + " " + (item.rule || "") + " " + (BRAND_ALIASES[item.id] || "")).toLowerCase();
+    return hay.includes(q) || hay.replace(/\s+/g, "").includes(norm);
+  }
+
+  function renderBrands() {
+    const h = getTargetHeight();
+    const showResults = activeMode !== "measure" && activeMode !== "tryon" && activeMode !== "shoes";
+    filterSection.classList.toggle("hidden", !showResults);
+    brandList.classList.toggle("hidden", !showResults);
+    if (!showResults) return;
+
+    function isFav(id) {
+      return localStorage.getItem("fav_" + id) === "1";
+    }
+    function toggleFav(id) {
+      if (isFav(id)) localStorage.removeItem("fav_" + id);
+      else localStorage.setItem("fav_" + id, "1");
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = BRANDS.filter(b => {
+      const matchPicked = !selectedBrandIds || selectedBrandIds.has(b.id);
+      const matchGroup = activeGroup === "all"
+        || (activeGroup === "fav" ? isFav(b.id) : b.group === activeGroup);
+      const matchQuery = matchesSmartSearch(b, q);
+      return matchPicked && matchGroup && matchQuery;
+    }).sort((a, b) => (isFav(b.id) ? 1 : 0) - (isFav(a.id) ? 1 : 0));
+
+    resultsHeader.textContent = activeGroup === "fav"
+      ? `즐겨찾기 브랜드 (${filtered.length}곳)`
+      : `브랜드별 추천 사이즈 (${filtered.length}곳)`;
+    brandList.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = activeGroup === "fav"
+        ? "아직 즐겨찾기한 브랜드가 없어요. 별(☆)을 눌러 담아 두세요!"
+        : "찾으시는 브랜드가 아직 목록에 없어요.";
+      brandList.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(b => {
+      const s = pickSize(b, h);
+      const note = (b.catNote && b.catNote[activeCat]) ? b.catNote[activeCat] : b.rule;
+      const vote = getVote(b.id);
+      const fav = isFav(b.id);
+
+      const card = document.createElement("div");
+      card.className = "brand-row";
+      card.dataset.group = b.group;
+
+      const top = document.createElement("div");
+      top.className = "brand-top";
+
+      const info = document.createElement("div");
+      info.className = "brand-info";
+      const nmRow = document.createElement("div");
+      nmRow.className = "brand-name-row";
+      const favBtn = document.createElement("button");
+      favBtn.type = "button";
+      favBtn.className = "fav-btn" + (fav ? " active" : "");
+      favBtn.setAttribute("aria-label", `${b.name} 즐겨찾기`);
+      favBtn.textContent = fav ? "★" : "☆";
+      favBtn.addEventListener("click", () => {
+        toggleFav(b.id);
+        renderBrands();
+      });
+      const nm = document.createElement("div");
+      nm.className = "brand-name";
+      nm.textContent = b.name;
+      nmRow.appendChild(favBtn);
+      nmRow.appendChild(nm);
+      const meta = document.createElement("div");
+      meta.className = "brand-meta";
+      meta.textContent = `${b.group} · ${note}`;
+      info.appendChild(nmRow);
+      info.appendChild(meta);
+
+      const sbox = document.createElement("div");
+      sbox.className = "size-box";
+      const smain = document.createElement("div");
+      smain.className = "size-main";
+      smain.textContent = s.label;
+      const ssub = document.createElement("div");
+      ssub.className = "size-sub";
+      ssub.textContent = `권장 ${s.min}~${s.max}cm · ${s.age}`;
+      sbox.appendChild(smain);
+      sbox.appendChild(ssub);
+
+      top.appendChild(info);
+      top.appendChild(sbox);
+
+      const trow = document.createElement("div");
+      trow.className = "tag-row";
+      const tag = document.createElement("span");
+      tag.className = "tag" + (b.fitTone ? " " + b.fitTone : "");
+      tag.textContent = b.fitTag;
+      trow.appendChild(tag);
+
+      const vrow = document.createElement("div");
+      vrow.className = "vote-row";
+      [["small", "작아요"], ["fit", "딱 맞아요"], ["big", "커요"]].forEach(([val, label]) => {
+        const vb = document.createElement("button");
+        vb.type = "button";
+        vb.className = "vote-btn" + (vote === val ? " active" : "");
+        vb.textContent = label;
+        vb.addEventListener("click", () => {
+          if (getVote(b.id) === val) {
+            localStorage.removeItem("vote_" + b.id);
+            showToast(`${b.name} 피드백을 해제했어요`);
+          } else {
+            localStorage.setItem("vote_" + b.id, val);
+            if (val === "small") showToast(`${b.name} · 한 사이즈 크게 추천 반영됨`);
+            else if (val === "big") showToast(`${b.name} · 한 사이즈 작게 추천 반영됨`);
+            else showToast(`${b.name} · 딱 맞아요 메모 저장됨`);
+          }
+          renderBrands();
+        });
+        vrow.appendChild(vb);
+      });
+      trow.appendChild(vrow);
+
+      card.appendChild(top);
+      card.appendChild(trow);
+      brandList.appendChild(card);
+    });
+  }
+
+  function renderMeasure() {
+    const refLen = parseFloat(document.getElementById("mRefLen").value) || 0;
+    const prodLen = parseFloat(document.getElementById("mProdLen").value) || 0;
+    const diff = +(prodLen - refLen).toFixed(1);
+    const box = document.getElementById("measureVerdict");
+    box.innerHTML = "";
+    const main = document.createElement("div");
+    main.className = "verdict-main";
+    const sub = document.createElement("div");
+    sub.className = "muted";
+
+    if (diff < -1) {
+      main.style.color = "var(--bad)";
+      main.textContent = `작을 수 있어요 (${diff}cm)`;
+      sub.textContent = `내 옷 총장 ${refLen}cm보다 짧아요. 한 사이즈 올리는 걸 추천해요.`;
+    } else if (diff <= 1.5) {
+      main.textContent = `지금 딱 맞아요 (${diff >= 0 ? "+" : ""}${diff}cm)`;
+      sub.textContent = "내 옷과 거의 비슷한 기장이라 당장 입히기 좋아요.";
+    } else if (diff <= 5) {
+      main.style.color = "var(--ok)";
+      main.textContent = `여유 있게 예쁘게 맞아요 (+${diff}cm)`;
+      sub.textContent = "내 옷보다 적당히 길어서 1~2시즌 편하게 입힐 수 있어요.";
+    } else {
+      main.style.color = "var(--warn)";
+      main.textContent = `많이 클 수 있어요 (+${diff}cm)`;
+      sub.textContent = "소매나 밑단을 접어 입히거나 내년용으로 좋아요.";
+    }
+    box.appendChild(main);
+    box.appendChild(sub);
+  }
+
+  function switchMode(mode) {
+    activeMode = mode;
+    sessionStorage.setItem("activeMode", mode);
+    modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    panelBody.classList.toggle("hidden", mode !== "body");
+    panelReverse.classList.toggle("hidden", mode !== "reverse");
+    panelMeasure.classList.toggle("hidden", mode !== "measure");
+    panelShoes.classList.toggle("hidden", mode !== "shoes");
+    panelTryon.classList.toggle("hidden", mode !== "tryon");
+    renderBrands();
+    if (mode === "measure") renderMeasure();
+    if (mode === "shoes") renderShoes();
+    if (mode === "tryon") updateTryonFit(true);
+    if (typeof panelEdit !== "undefined" && panelEdit) panelEdit.classList.add("hidden");
+  }
+
+  // ===== SHOE SIZE DATA (verified brand charts) =====
+  const SHOE_BRANDS = [
+    {
+      id: "nike_shoe", name: "나이키 키즈 (Nike)", group: "운동화",
+      rule: "공식 코리아 mm 표 기준 · 사이면 큰 사이즈 권장",
+      sizes: [
+        { mm: 80, label: "2C", sub: "KR 80 · EU 17" },
+        { mm: 90, label: "3C", sub: "KR 90 · EU 18.5" },
+        { mm: 100, label: "4C", sub: "KR 100 · EU 19.5" },
+        { mm: 110, label: "5C", sub: "KR 110 · EU 21" },
+        { mm: 120, label: "6C", sub: "KR 120 · EU 22" },
+        { mm: 130, label: "7C", sub: "KR 130 · EU 23.5" },
+        { mm: 140, label: "8C", sub: "KR 140 · EU 25" },
+        { mm: 150, label: "9C", sub: "KR 150 · EU 26" },
+        { mm: 160, label: "10C", sub: "KR 160 · EU 27" },
+        { mm: 165, label: "10.5C", sub: "KR 165 · EU 27.5" },
+        { mm: 170, label: "11C", sub: "KR 170 · EU 28" },
+        { mm: 175, label: "11.5C", sub: "KR 175 · EU 28.5" },
+        { mm: 180, label: "12C", sub: "KR 180 · EU 29.5" },
+        { mm: 190, label: "13C", sub: "KR 190 · EU 31" },
+        { mm: 200, label: "1Y", sub: "KR 200 · EU 32" }
+      ]
+    },
+    {
+      id: "nb_shoe", name: "뉴발란스 키즈 (New Balance)", group: "운동화",
+      rule: "발볼 여유 있는 편 · US 숫자는 나이키와 달라요",
+      sizes: [
+        { mm: 80, label: "US 0", sub: "80mm" },
+        { mm: 85, label: "US 1", sub: "85mm" },
+        { mm: 90, label: "US 1.5", sub: "90mm" },
+        { mm: 95, label: "US 2", sub: "95mm" },
+        { mm: 100, label: "US 3", sub: "100mm" },
+        { mm: 105, label: "US 3.5", sub: "105mm" },
+        { mm: 110, label: "US 4", sub: "110mm" },
+        { mm: 115, label: "US 4.5", sub: "115mm" },
+        { mm: 120, label: "US 5", sub: "120mm" },
+        { mm: 125, label: "US 6", sub: "125mm" },
+        { mm: 130, label: "US 6.5", sub: "130mm" },
+        { mm: 135, label: "US 7", sub: "135mm" },
+        { mm: 140, label: "US 7.5", sub: "140mm" },
+        { mm: 145, label: "US 8", sub: "145mm" },
+        { mm: 150, label: "US 8.5", sub: "150mm" },
+        { mm: 155, label: "US 9.5", sub: "155mm" },
+        { mm: 160, label: "US 10", sub: "160mm" },
+        { mm: 165, label: "US 10.5", sub: "165mm" },
+        { mm: 170, label: "US 11", sub: "170mm" },
+        { mm: 180, label: "US 12.5", sub: "180mm" },
+        { mm: 190, label: "US 13.5", sub: "190mm" },
+        { mm: 200, label: "US 2Y", sub: "200mm" }
+      ]
+    },
+    {
+      id: "adidas_shoe", name: "아디다스 키즈 (Adidas)", group: "운동화",
+      rule: "Heel-toe 발 길이 기준 · 유아 US K 표기",
+      sizes: [
+        { mm: 81, label: "1K", sub: "81mm" },
+        { mm: 90, label: "2K", sub: "90mm" },
+        { mm: 98, label: "3K", sub: "98mm" },
+        { mm: 106, label: "4K", sub: "106mm" },
+        { mm: 115, label: "5K", sub: "115mm" },
+        { mm: 123, label: "5.5K", sub: "123mm" },
+        { mm: 128, label: "6K", sub: "128mm" },
+        { mm: 132, label: "6.5K", sub: "132mm" },
+        { mm: 136, label: "7K", sub: "136mm" },
+        { mm: 140, label: "7.5K", sub: "140mm" },
+        { mm: 145, label: "8K", sub: "145mm" },
+        { mm: 149, label: "8.5K", sub: "149mm" },
+        { mm: 153, label: "9K", sub: "153mm" },
+        { mm: 157, label: "9.5K", sub: "157mm" },
+        { mm: 161, label: "10K", sub: "161mm" },
+        { mm: 166, label: "10.5K", sub: "166mm" },
+        { mm: 170, label: "11K", sub: "170mm" },
+        { mm: 178, label: "12K", sub: "178mm" },
+        { mm: 187, label: "13K", sub: "187mm" },
+        { mm: 195, label: "US 1", sub: "195mm" },
+        { mm: 200, label: "US 1.5", sub: "200mm" }
+      ]
+    },
+    {
+      id: "converse_shoe", name: "컨버스 키즈 (Converse)", group: "운동화",
+      rule: "발 길이 기준 · 인펀트·토들러 US C",
+      sizes: [
+        { mm: 93, label: "1C", sub: "93mm" },
+        { mm: 101, label: "2C", sub: "101mm" },
+        { mm: 110, label: "3C", sub: "110mm" },
+        { mm: 118, label: "4C", sub: "118mm" },
+        { mm: 122, label: "4.5C", sub: "122mm" },
+        { mm: 127, label: "5C", sub: "127mm" },
+        { mm: 131, label: "5.5C", sub: "131mm" },
+        { mm: 135, label: "6C", sub: "135mm" },
+        { mm: 139, label: "6.5C", sub: "139mm" },
+        { mm: 144, label: "7C", sub: "144mm" },
+        { mm: 148, label: "7.5C", sub: "148mm" },
+        { mm: 152, label: "8C", sub: "152mm" },
+        { mm: 160, label: "9C", sub: "160mm" },
+        { mm: 165, label: "9.5C", sub: "165mm" },
+        { mm: 169, label: "10C", sub: "169mm" },
+        { mm: 173, label: "10.5C", sub: "173mm" }
+      ]
+    },
+    {
+      id: "vans_shoe", name: "반스 키즈 (Vans)", group: "운동화",
+      rule: "실측이 박스 표기보다 10mm 커요 · 박스 기준 주의",
+      sizes: [
+        { mm: 100, label: "100 (US 3)", sub: "실측 약 100mm" },
+        { mm: 110, label: "105 (US 4)", sub: "실측 약 110mm" },
+        { mm: 120, label: "115 (US 5)", sub: "실측 약 120mm" },
+        { mm: 130, label: "120 (US 6)", sub: "실측 약 130mm" },
+        { mm: 140, label: "130 (US 7)", sub: "실측 약 140mm" },
+        { mm: 150, label: "140 (US 8)", sub: "실측 약 150mm" },
+        { mm: 160, label: "150 (US 9)", sub: "실측 약 160mm" },
+        { mm: 170, label: "160 (US 10)", sub: "실측 약 170mm" },
+        { mm: 175, label: "175 (US 12)", sub: "박스 175mm" },
+        { mm: 185, label: "185 (US 13)", sub: "박스 185mm" },
+        { mm: 190, label: "190 (US 1)", sub: "박스 190mm" },
+        { mm: 200, label: "200 (US 2)", sub: "박스 200mm" }
+      ]
+    },
+    {
+      id: "onitsuka_shoe", name: "오니츠카타이거 키즈", group: "운동화",
+      rule: "멕시코 66 TS 인기 · 비교적 정사이즈",
+      sizes: [
+        { mm: 120, label: "120 (K4)", sub: "EU 19.5" },
+        { mm: 125, label: "125 (K4H)", sub: "EU 20.5" },
+        { mm: 130, label: "130 (K5)", sub: "EU 21" },
+        { mm: 135, label: "135 (K6)", sub: "EU 22.5" },
+        { mm: 140, label: "140 (K6H)", sub: "EU 23" },
+        { mm: 145, label: "145 (K7)", sub: "EU 23.5" },
+        { mm: 150, label: "150 (K8)", sub: "EU 25" },
+        { mm: 155, label: "155 (K8H)", sub: "EU 25.5" },
+        { mm: 160, label: "160 (K9)", sub: "EU 26" },
+        { mm: 165, label: "165 (K9H)", sub: "EU 26.5" },
+        { mm: 170, label: "170 (K10)", sub: "EU 27" },
+        { mm: 175, label: "175 (K11)", sub: "EU 28.5" },
+        { mm: 180, label: "180 (K11H)", sub: "EU 29.5" },
+        { mm: 190, label: "190 (K12H)", sub: "EU 30.5" },
+        { mm: 200, label: "200 (US 1)", sub: "EU 32.5" }
+      ]
+    },
+    {
+      id: "skechers_shoe", name: "스케쳐스 키즈 (Skechers)", group: "운동화",
+      rule: "공식 코리아 키즈 표 기준 · N/L 표기",
+      sizes: [
+        { mm: 130, label: "130 (7N)", sub: "UK 6 · EU 22.5" },
+        { mm: 140, label: "140 (8N)", sub: "UK 7 · EU 24" },
+        { mm: 150, label: "150 (9N)", sub: "UK 8 · EU 25.5" },
+        { mm: 160, label: "160 (10N)", sub: "UK 9 · EU 26.5" },
+        { mm: 170, label: "170 (11L)", sub: "UK 10 · EU 27.5" },
+        { mm: 180, label: "180 (12L)", sub: "UK 11 · EU 28.5" },
+        { mm: 190, label: "190 (13L)", sub: "UK 12 · EU 30" },
+        { mm: 200, label: "200 (1L)", sub: "UK 13 · EU 32" }
+      ]
+    },
+    {
+      id: "crocs_shoe", name: "크록스 키즈 (Crocs)", group: "구두·샌들·장화",
+      rule: "발볼 여유 넓음 · C9부터 나이키와 번호 달라져요",
+      sizes: [
+        { mm: 90, label: "C1", sub: "90mm" },
+        { mm: 98, label: "C2", sub: "98mm" },
+        { mm: 107, label: "C3", sub: "107mm" },
+        { mm: 115, label: "C4", sub: "115mm · 1~2세" },
+        { mm: 120, label: "C5", sub: "120mm · 1~2세" },
+        { mm: 130, label: "C6", sub: "130mm · 1~2세" },
+        { mm: 140, label: "C7", sub: "140mm · 2~5세" },
+        { mm: 150, label: "C8", sub: "150mm · 2~5세" },
+        { mm: 155, label: "C9", sub: "155mm · 2~5세" },
+        { mm: 165, label: "C10", sub: "165mm · 2~5세" },
+        { mm: 175, label: "C11", sub: "175mm" },
+        { mm: 180, label: "C12", sub: "180mm" },
+        { mm: 190, label: "C13", sub: "190mm" },
+        { mm: 200, label: "J1", sub: "200mm" }
+      ]
+    },
+    {
+      id: "tiptoey_shoe", name: "팁토이조이 (Tip Toey Joey)", group: "구두·샌들·장화",
+      rule: "유럽 사이즈 기준 · 돌리/걸음마 구두 정사이즈",
+      sizes: [
+        { mm: 113, label: "EU 19", sub: "표기 113mm" },
+        { mm: 120, label: "EU 20", sub: "표기 120mm" },
+        { mm: 126, label: "EU 21", sub: "표기 126mm" },
+        { mm: 133, label: "EU 22", sub: "표기 133mm" },
+        { mm: 140, label: "EU 23", sub: "표기 140mm" },
+        { mm: 146, label: "EU 24", sub: "표기 146mm" },
+        { mm: 153, label: "EU 25", sub: "표기 153mm" }
+      ]
+    },
+    {
+      id: "igor_shoe", name: "이고르 (Igor)", group: "구두·샌들·장화",
+      rule: "젤리슈즈 인기 · 실측 기준 선택 추천",
+      sizes: [
+        { mm: 131, label: "EU 20", sub: "표기 125 · 실측 131mm" },
+        { mm: 136, label: "EU 21", sub: "표기 130 · 실측 136mm" },
+        { mm: 143, label: "EU 22", sub: "표기 140 · 실측 143mm" },
+        { mm: 151, label: "EU 23", sub: "표기 145 · 실측 151mm" },
+        { mm: 159, label: "EU 24", sub: "표기 150 · 실측 159mm" },
+        { mm: 164, label: "EU 25", sub: "표기 160 · 실측 164mm" },
+        { mm: 171, label: "EU 26", sub: "표기 165 · 실측 171mm" }
+      ]
+    },
+    {
+      id: "melissa_shoe", name: "미니멜리사 (Mini Melissa)", group: "구두·샌들·장화",
+      rule: "향기나는 젤리슈즈 · 실측이 표기보다 약간 작음",
+      sizes: [
+        { mm: 116, label: "120 (US 5)", sub: "EU 19/20 · 실측 116mm" },
+        { mm: 126, label: "130 (US 6)", sub: "EU 21 · 실측 126mm" },
+        { mm: 136, label: "140 (US 7)", sub: "EU 22/23 · 실측 136mm" },
+        { mm: 146, label: "150 (US 8)", sub: "EU 24 · 실측 146mm" },
+        { mm: 156, label: "160 (US 9)", sub: "EU 25/26 · 실측 156mm" },
+        { mm: 166, label: "170 (US 10)", sub: "EU 27 · 실측 166mm" }
+      ]
+    },
+    {
+      id: "saltwater_shoe", name: "솔트워터 샌들 (Salt-Water)", group: "구두·샌들·장화",
+      rule: "인솔 실측 기준 · 넉넉한 핏이라 크게 사지 마세요",
+      sizes: [
+        { mm: 138, label: "US 4 (UK 3)", sub: "EU 19 · 인솔 138mm" },
+        { mm: 140, label: "US 5 (UK 4)", sub: "EU 20/21 · 인솔 140mm" },
+        { mm: 150, label: "US 6 (UK 5)", sub: "EU 22 · 인솔 150mm" },
+        { mm: 160, label: "US 7 (UK 6)", sub: "EU 23 · 인솔 160mm" },
+        { mm: 165, label: "US 8 (UK 7)", sub: "EU 24 · 인솔 165mm" },
+        { mm: 175, label: "US 9 (UK 8)", sub: "EU 25 · 인솔 175mm" },
+        { mm: 180, label: "US 10 (UK 9)", sub: "EU 26/27 · 인솔 180mm" }
+      ]
+    },
+    {
+      id: "hunter_shoe", name: "헌터 키즈 부츠 (Hunter)", group: "구두·샌들·장화",
+      rule: "박스 표기보다 실측이 15~25mm 커요 · 정사이즈 추천",
+      sizes: [
+        { mm: 130, label: "100 (UK 4)", sub: "EU 21 · US 4.5" },
+        { mm: 140, label: "110 (UK 5)", sub: "EU 22 · US 5.5" },
+        { mm: 150, label: "120 (UK 6)", sub: "EU 23 · US 6.5" },
+        { mm: 158, label: "130 (UK 7)", sub: "EU 24 · 실측 약 158mm" },
+        { mm: 164, label: "140 (UK 8)", sub: "EU 25 · 실측 약 164mm" },
+        { mm: 170, label: "150 (UK 9)", sub: "EU 27 · 실측 약 170mm" },
+        { mm: 178, label: "160 (UK 10)", sub: "실측 약 178mm" },
+        { mm: 185, label: "170 (UK 11)", sub: "실측 약 185mm" }
+      ]
+    },
+    {
+      id: "ugg_kids", name: "어그 키즈 (UGG)", group: "구두·샌들·장화",
+      rule: "양털 안감 때문에 두꺼우므로 정사이즈~반업(+5mm) 권장",
+      sizes: [
+        { mm: 110, label: "US 4T", sub: "EU 19 · 실측 약 110mm" },
+        { mm: 120, label: "US 5T", sub: "EU 21 · 실측 약 120mm" },
+        { mm: 130, label: "US 6T", sub: "EU 22 · 실측 약 130mm" },
+        { mm: 140, label: "US 7T", sub: "EU 23.5 · 실측 약 140mm" },
+        { mm: 150, label: "US 8T", sub: "EU 25 · 실측 약 150mm" },
+        { mm: 160, label: "US 9T", sub: "EU 26 · 실측 약 160mm" },
+        { mm: 170, label: "US 10T", sub: "EU 27.5 · 실측 약 170mm" },
+        { mm: 180, label: "US 11K", sub: "EU 28.5 · 실측 약 180mm" },
+        { mm: 190, label: "US 12K", sub: "EU 30 · 실측 약 190mm" }
+      ]
+    },
+    {
+      id: "seekairun", name: "씨카이런 (See Kai Run)", group: "구두·샌들·장화",
+      rule: "발등·발볼 여유 있는 아기 구두·스니커즈 · APMA 인증",
+      sizes: [
+        { mm: 114, label: "US 4", sub: "EU 19 · 실측 약 114mm" },
+        { mm: 124, label: "US 5", sub: "EU 21 · 실측 약 124mm" },
+        { mm: 130, label: "US 6", sub: "EU 22 · 실측 약 130mm" },
+        { mm: 140, label: "US 7", sub: "EU 23 · 실측 약 140mm" },
+        { mm: 149, label: "US 8", sub: "EU 24 · 실측 약 149mm" },
+        { mm: 156, label: "US 9", sub: "EU 26 · 실측 약 156mm" },
+        { mm: 165, label: "US 10", sub: "EU 27 · 실측 약 165mm" },
+        { mm: 175, label: "US 11", sub: "EU 28 · 실측 약 175mm" }
+      ]
+    },
+    {
+      id: "pediped", name: "페디페드 (Pediped)", group: "구두·샌들·장화",
+      rule: "유연한 걸음마·행사 구두 (Grip 'n' Go / Flex)",
+      sizes: [
+        { mm: 110, label: "EU 19", sub: "US 4 · 6~12M" },
+        { mm: 120, label: "EU 20", sub: "US 5 · 12~18M" },
+        { mm: 126, label: "EU 21", sub: "US 5.5 · 18~24M" },
+        { mm: 133, label: "EU 22", sub: "US 6 · 2Y" },
+        { mm: 140, label: "EU 23", sub: "US 7 · 2~2.5Y" },
+        { mm: 146, label: "EU 24", sub: "US 8 · 2.5~3Y" },
+        { mm: 153, label: "EU 25", sub: "US 8.5 · 3~3.5Y" },
+        { mm: 160, label: "EU 26", sub: "US 9.5 · 3.5~4Y" }
+      ]
+    },
+    {
+      id: "bebemelissa", name: "베베멜리사 (Bebe Melissa)", group: "구두·샌들·장화",
+      rule: "돌·스튜디오 촬영 인기 젤리 구두 · 양말 신으면 한 사이즈 업",
+      sizes: [
+        { mm: 115, label: "115 (USA 5)", sub: "EU 19/20 · BRA 17/18" },
+        { mm: 125, label: "125 (USA 6)", sub: "EU 21 · BRA 19" },
+        { mm: 135, label: "135 (USA 7)", sub: "EU 22/23 · BRA 20/21" },
+        { mm: 145, label: "145 (USA 8)", sub: "EU 24 · BRA 22" },
+        { mm: 155, label: "155 (USA 9)", sub: "EU 25/26 · BRA 23/24" },
+        { mm: 165, label: "165 (USA 10)", sub: "EU 27 · BRA 25" }
+      ]
+    },
+    {
+      id: "attipas", name: "아띠패스 (Attipas)", group: "구두·샌들·장화",
+      rule: "양말형 첫 걸음마 슈즈 · 발가락 공간 넉넉함",
+      sizes: [
+        { mm: 108, label: "M (108)", sub: "권장 발길이 96~108mm" },
+        { mm: 115, label: "L (115)", sub: "권장 발길이 109~115mm" },
+        { mm: 125, label: "XL (125)", sub: "권장 발길이 116~125mm" },
+        { mm: 135, label: "XXL (135)", sub: "권장 발길이 126~135mm" },
+        { mm: 145, label: "XXXL (145)", sub: "권장 발길이 136~145mm" }
+      ]
+    },
+    {
+      id: "drmartens_kids", name: "닥터마틴 키즈 (Dr. Martens)", group: "구두·샌들·장화",
+      rule: "클래식 메리제인·워커 구두 · 다소 크게 나와 정사이즈 권장",
+      sizes: [
+        { mm: 125, label: "UK 5 (US 6T)", sub: "EU 22 · 약 125mm" },
+        { mm: 135, label: "UK 6 (US 7T)", sub: "EU 23 · 약 135mm" },
+        { mm: 145, label: "UK 7 (US 8T)", sub: "EU 24 · 약 145mm" },
+        { mm: 155, label: "UK 8 (US 9T)", sub: "EU 26 · 약 155mm" },
+        { mm: 165, label: "UK 9 (US 10T)", sub: "EU 27 · 약 165mm" },
+        { mm: 175, label: "UK 10 (US 11K)", sub: "EU 28 · 약 175mm" }
+      ]
+    }
+  ];
+
+  const footInput = document.getElementById("footInput");
+  const targetFootDisplay = document.getElementById("targetFootDisplay");
+  const targetFootNote = document.getElementById("targetFootNote");
+  const shoeSearch = document.getElementById("shoeSearch");
+  const shoeBrandList = document.getElementById("shoeBrandList");
+  const shoeResultsHeader = document.getElementById("shoeResultsHeader");
+  let shoeBuffer = Number(localStorage.getItem("shoeBuffer") ?? 5);
+  let activeShoeGroup = "all";
+
+  function loadChildFoot() {
+    const saved = localStorage.getItem("foot_" + activeProfile);
+    footInput.value = saved ? saved : "135";
+  }
+
+  function pickShoeSize(brand, targetMm) {
+    for (const s of brand.sizes) {
+      if (s.mm >= targetMm) return s;
+    }
+    return brand.sizes[brand.sizes.length - 1];
+  }
+
+  function renderShoes() {
+    const rawFoot = Math.max(75, Math.min(210, Number(footInput.value) || 135));
+    const targetMm = rawFoot + shoeBuffer;
+    targetFootDisplay.innerHTML = `${targetMm}<span class="unit">mm</span>`;
+    targetFootNote.textContent = `${profiles[activeProfile].name} 실측 ${rawFoot}mm · +${shoeBuffer}mm`;
+
+    const q = shoeSearch.value.trim().toLowerCase();
+    const filtered = SHOE_BRANDS.filter(b => {
+      const matchG = activeShoeGroup === "all" || b.group === activeShoeGroup;
+      const matchQ = matchesSmartSearch(b, q);
+      return matchG && matchQ;
+    });
+    shoeResultsHeader.textContent = `주요 신발 브랜드 (${filtered.length}곳)`;
+    shoeBrandList.innerHTML = "";
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "찾으시는 신발 브랜드가 아직 목록에 없어요.";
+      shoeBrandList.appendChild(empty);
+      return;
+    }
+    filtered.forEach(b => {
+      const s = pickShoeSize(b, targetMm);
+      const card = document.createElement("div");
+      card.className = "brand-row";
+      card.dataset.group = b.group;
+      const top = document.createElement("div");
+      top.className = "brand-top";
+      const info = document.createElement("div");
+      info.className = "brand-info";
+      const nm = document.createElement("div");
+      nm.className = "brand-name";
+      nm.textContent = b.name;
+      const meta = document.createElement("div");
+      meta.className = "brand-meta";
+      meta.textContent = `${b.group} · ${b.rule}`;
+      info.appendChild(nm);
+      info.appendChild(meta);
+      const sbox = document.createElement("div");
+      sbox.className = "size-box";
+      const smain = document.createElement("div");
+      smain.className = "size-main";
+      smain.textContent = s.label;
+      const ssub = document.createElement("div");
+      ssub.className = "size-sub";
+      ssub.textContent = s.sub;
+      sbox.appendChild(smain);
+      sbox.appendChild(ssub);
+      top.appendChild(info);
+      top.appendChild(sbox);
+      card.appendChild(top);
+      shoeBrandList.appendChild(card);
+    });
+  }
+
+  footInput.addEventListener("input", () => {
+    localStorage.setItem("foot_" + activeProfile, footInput.value);
+    renderShoes();
+  });
+  shoeSearch.addEventListener("input", renderShoes);
+  document.querySelectorAll("#shoeBufferGrid .buf-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.sbuf) === shoeBuffer);
+    btn.addEventListener("click", () => {
+      shoeBuffer = Number(btn.dataset.sbuf);
+      localStorage.setItem("shoeBuffer", String(shoeBuffer));
+      document.querySelectorAll("#shoeBufferGrid .buf-btn").forEach(x => x.classList.toggle("active", x === btn));
+      renderShoes();
+    });
+  });
+  document.querySelectorAll("#shoeGroupRow .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeShoeGroup = btn.dataset.sgroup;
+      document.querySelectorAll("#shoeGroupRow .pill").forEach(x => x.classList.toggle("active", x === btn));
+      renderShoes();
+    });
+  });
+  loadChildFoot();
+
+  // Fitting Simulator logic
+  let tryonSize = 100;
+  let clothPos = { x: 50, y: 52 };
+  const fitStage = document.getElementById("fitStage");
+  const fitBabyImg = document.getElementById("fitBabyImg");
+  const fitClothImg = document.getElementById("fitClothImg");
+  const fitPlaceholder = document.getElementById("fitPlaceholder");
+  const fitBadge = document.getElementById("fitBadge");
+  const tryonVerdict = document.getElementById("tryonVerdict");
+  const tryonChildMeta = document.getElementById("tryonChildMeta");
+  const simScale = document.getElementById("simScale");
+  const simOpacity = document.getElementById("simOpacity");
+  const simRotate = document.getElementById("simRotate");
+  const simScaleVal = document.getElementById("simScaleVal");
+  const simOpacityVal = document.getElementById("simOpacityVal");
+  const simRotateVal = document.getElementById("simRotateVal");
+
+  function applyClothTransform() {
+    const sc = Number(simScale.value);
+    const op = Number(simOpacity.value) / 100;
+    const rot = Number(simRotate.value);
+    fitClothImg.style.left = clothPos.x + "%";
+    fitClothImg.style.top = clothPos.y + "%";
+    fitClothImg.style.width = sc + "%";
+    fitClothImg.style.opacity = String(op);
+    fitClothImg.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+    simScaleVal.textContent = sc + "%";
+    simOpacityVal.textContent = Math.round(op * 100) + "%";
+    simRotateVal.textContent = rot + "°";
+  }
+
+  function updateTryonFit(autoScale) {
+    const p = profiles[activeProfile];
+    const diff = tryonSize - p.h;
+    tryonChildMeta.textContent = `${p.name} (${p.h}cm · ${p.w}kg) 기준으로 ${tryonSize}호 옷의 비율을 미리 보여 드려요.`;
+
+    // Weight factor relative to typical weight for height (~(h-50)*0.26 + 3)
+    const expectedW = Math.max(4, (p.h - 50) * 0.26 + 3);
+    const wDiff = p.w - expectedW;
+    const scaleBase = Math.max(38, Math.min(102, Math.round(62 + diff * 1.15 - wDiff * 0.8)));
+
+    if (autoScale) {
+      simScale.value = String(scaleBase);
+    }
+
+    let statusText = "정사이즈 핏";
+    let statusColor = "var(--text)";
+    let desc = "";
+    if (diff < -2) {
+      statusText = "작을 수 있어요";
+      statusColor = "var(--bad)";
+      desc = `${p.name} 키(${p.h}cm)보다 ${tryonSize}호가 작아요. 배나 소매가 짧을 수 있어요.`;
+    } else if (diff <= 4) {
+      statusText = "딱 예쁘게 맞아요";
+      statusColor = "var(--text)";
+      desc = `지금 당장 입혔을 때 가장 깔끔한 핏이에요.${wDiff > 1.2 ? " (체중이 도톰한 편이라 품도 꼭 확인해 보세요)" : ""}`;
+    } else if (diff <= 14) {
+      statusText = "적당히 여유";
+      statusColor = "var(--ok)";
+      desc = `여유 있게 한두 시즌 입히기 딱 좋은 크기예요.${diff >= 10 ? " 처음엔 소매·밑단을 살짝 접어 입혀 보세요." : ""}`;
+    } else {
+      statusText = "많이 커요";
+      statusColor = "var(--warn)";
+      desc = `${p.h}cm 아이에게 ${tryonSize}호는 오버핏을 넘어 많이 길 수 있어요.`;
+    }
+    fitBadge.textContent = `${tryonSize}호 · ${statusText}`;
+    tryonVerdict.innerHTML = "";
+    const vm = document.createElement("div");
+    vm.className = "verdict-main";
+    vm.style.color = statusColor;
+    vm.textContent = `${tryonSize}호 · ${statusText}`;
+    const vs = document.createElement("div");
+    vs.className = "muted";
+    vs.textContent = desc;
+    tryonVerdict.appendChild(vm);
+    tryonVerdict.appendChild(vs);
+    applyClothTransform();
+  }
+
+  document.querySelectorAll("#tryonSizeGrid .buf-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      tryonSize = Number(btn.dataset.tsize);
+      document.querySelectorAll("#tryonSizeGrid .buf-btn").forEach(x => x.classList.toggle("active", x === btn));
+      updateTryonFit(true);
+    });
+  });
+
+  const _babyInput = document.getElementById("babyPhotoInput");
+  const _clothInput = document.getElementById("clothPhotoInput");
+  document.getElementById("babyUploadBox").addEventListener("click", () => {
+    try { _babyInput.value = ""; _babyInput.click(); }
+    catch (err) { showToast("이 브라우저에서는 파일 열기가 제한돼 있어요"); }
+  });
+  document.getElementById("clothUploadBox").addEventListener("click", () => {
+    try { _clothInput.value = ""; _clothInput.click(); }
+    catch (err) { showToast("이 브라우저에서는 파일 열기가 제한돼 있어요"); }
+  });
+
+  _babyInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const applyBaby = (src) => {
+      fitBabyImg.src = src;
+      fitBabyImg.classList.remove("hidden");
+      fitPlaceholder.classList.add("hidden");
+      document.getElementById("babyUploadBox").classList.add("done");
+      document.getElementById("babyUploadState").textContent = "선택 완료 (다시 눌러 변경)";
+    };
+    try {
+      const reader = new FileReader();
+      reader.onload = (ev) => applyBaby(ev.target.result);
+      reader.onerror = () => { if (URL && URL.createObjectURL) applyBaby(URL.createObjectURL(file)); };
+      reader.readAsDataURL(file);
+    } catch {
+      if (URL && URL.createObjectURL) applyBaby(URL.createObjectURL(file));
+    }
+  });
+
+  _clothInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const applyCloth = (src) => {
+      fitClothImg.src = src;
+      fitClothImg.classList.remove("hidden");
+      document.getElementById("clothUploadBox").classList.add("done");
+      document.getElementById("clothUploadState").textContent = "선택 완료 (드래그해 이동)";
+      applyClothTransform();
+    };
+    try {
+      const reader = new FileReader();
+      reader.onload = (ev) => applyCloth(ev.target.result);
+      reader.onerror = () => { if (URL && URL.createObjectURL) applyCloth(URL.createObjectURL(file)); };
+      reader.readAsDataURL(file);
+    } catch {
+      if (URL && URL.createObjectURL) applyCloth(URL.createObjectURL(file));
+    }
+  });
+
+  [simScale, simOpacity, simRotate].forEach(el => {
+    el.addEventListener("input", applyClothTransform);
+  });
+  document.getElementById("simResetBtn").addEventListener("click", () => {
+    clothPos = { x: 50, y: 52 };
+    simRotate.value = "0";
+    simOpacity.value = "92";
+    updateTryonFit(true);
+  });
+
+  // Pointer drag on garment overlay
+  let dragging = false;
+  fitClothImg.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    fitClothImg.setPointerCapture(e.pointerId);
+  });
+  fitClothImg.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const rect = fitStage.getBoundingClientRect();
+    clothPos.x = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+    clothPos.y = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+    applyClothTransform();
+  });
+  fitClothImg.addEventListener("pointerup", () => { dragging = false; });
+  fitClothImg.addEventListener("pointercancel", () => { dragging = false; });
+
+  // Events
+  modeBtns.forEach(b => b.addEventListener("click", () => switchMode(b.dataset.mode)));
+
+  toggleEditBtn.addEventListener("click", () => {
+    const opening = panelEdit.classList.contains("hidden");
+    panelEdit.classList.toggle("hidden", !opening);
+    if (opening) editNameInput.focus();
+  });
+  closeEditBtn.addEventListener("click", () => panelEdit.classList.add("hidden"));
+
+  saveNameBtn.addEventListener("click", () => {
+    const next = editNameInput.value.trim();
+    if (!next) return;
+    profiles[activeProfile].name = next;
+    saveProfile(activeProfile);
+    renderProfileBar();
+    panelEdit.classList.add("hidden");
+    showToast(`'${next}' 이름으로 변경했어요`);
+  });
+
+  addProfileBtn.addEventListener("click", () => {
+    if (profileIds.length >= 5) {
+      showToast("아이 프로필은 최대 5명까지 추가할 수 있어요");
+      return;
+    }
+    const nm = addNameInput.value.trim();
+    if (!nm) return;
+    const newId = "kid_" + Date.now();
+    profileIds.push(newId);
+    profiles[newId] = { id: newId, name: nm, h: 88, w: 13, age: 23 };
+    saveProfileIds();
+    saveProfile(newId);
+    addNameInput.value = "";
+    activeProfile = newId;
+    sessionStorage.setItem("activeProfile", newId);
+    heightInput.value = 88;
+    weightInput.value = 13;
+    ageInput.value = 23;
+    renderProfileBar();
+    renderBrands();
+  });
+
+  deleteProfileBtn.addEventListener("click", () => {
+    if (profileIds.length <= 1) return;
+    const delId = activeProfile;
+    profileIds = profileIds.filter(x => x !== delId);
+    delete profiles[delId];
+    localStorage.removeItem("profile_" + delId);
+    saveProfileIds();
+    activeProfile = profileIds[0];
+    sessionStorage.setItem("activeProfile", activeProfile);
+    heightInput.value = profiles[activeProfile].h;
+    weightInput.value = profiles[activeProfile].w;
+    ageInput.value = profiles[activeProfile].age;
+    renderProfileBar();
+    renderBrands();
+  });
+
+  document.querySelectorAll(".step-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const inp = document.getElementById(btn.dataset.target);
+      const step = parseFloat(btn.dataset.step);
+      const next = Math.max(parseFloat(inp.min), Math.min(parseFloat(inp.max), +(parseFloat(inp.value) + step).toFixed(1)));
+      inp.value = next;
+      if (inp.id === "heightInput") profiles[activeProfile].h = next;
+      if (inp.id === "weightInput") profiles[activeProfile].w = next;
+      if (inp.id === "ageInput") profiles[activeProfile].age = next;
+      saveProfile(activeProfile);
+      renderProfileBar();
+      renderBrands();
+    });
+  });
+
+  ageInput.addEventListener("input", () => {
+    const v = parseFloat(ageInput.value);
+    if (!isNaN(v)) {
+      profiles[activeProfile].age = Math.max(0, Math.min(96, Math.round(v)));
+      saveProfile(activeProfile);
+      renderProfileBar();
+      renderBrands();
+    }
+  });
+
+  heightInput.addEventListener("input", () => {
+    const v = parseFloat(heightInput.value);
+    if (!isNaN(v)) {
+      profiles[activeProfile].h = v;
+      saveProfile(activeProfile);
+      renderProfileBar();
+      renderBrands();
+    }
+  });
+  weightInput.addEventListener("input", () => {
+    const v = parseFloat(weightInput.value);
+    if (!isNaN(v)) {
+      profiles[activeProfile].w = v;
+      saveProfile(activeProfile);
+      renderProfileBar();
+      renderBrands();
+    }
+  });
+
+  document.querySelectorAll("#bufferGrid .buf-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.buf) === bufferCm);
+    btn.addEventListener("click", () => {
+      bufferCm = Number(btn.dataset.buf);
+      localStorage.setItem("bufferCm", String(bufferCm));
+      document.querySelectorAll("#bufferGrid .buf-btn").forEach(x => x.classList.toggle("active", x === btn));
+      renderBrands();
+    });
+  });
+
+  document.querySelectorAll("#categoryBar .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll("#categoryBar .pill").forEach(x => x.classList.toggle("active", x === btn));
+      renderBrands();
+    });
+  });
+
+  document.querySelectorAll("#groupBar .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeGroup = btn.dataset.group;
+      document.querySelectorAll("#groupBar .pill").forEach(x => x.classList.toggle("active", x === btn));
+      renderBrands();
+    });
+  });
+
+  brandSearch.addEventListener("input", () => {
+    searchQuery = brandSearch.value;
+    renderBrands();
+  });
+
+  refBrand.addEventListener("change", () => { populateRefSizes(); renderBrands(); });
+  refSize.addEventListener("change", renderBrands);
+  document.querySelectorAll("#refFitGrid .buf-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      refFitAdj = Number(btn.dataset.fit);
+      document.querySelectorAll("#refFitGrid .buf-btn").forEach(x => x.classList.toggle("active", x === btn));
+      renderBrands();
+    });
+  });
+
+  document.getElementById("mCat").addEventListener("change", (e) => {
+    document.getElementById("mRefLen").value = REF_LEN_BY_CAT[e.target.value] || 38;
+    renderMeasure();
+  });
+  ["mRefLen", "mProdLen", "mProdWidth"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderMeasure);
+  });
+
+  // Anti-copy / copyright protection (allows inputs & inquiry email)
+  const _sig = "MADE_BY_RECHEOL_2027_ALL_RIGHTS_RESERVED";
+  document.documentElement.setAttribute("data-signature", _sig);
+  document.addEventListener("contextmenu", e => {
+    if (!e.target.closest("input, textarea, select, .allow-copy")) e.preventDefault();
+  });
+  document.addEventListener("copy", e => {
+    if (!e.target.closest("input, textarea, select, .allow-copy")) e.preventDefault();
+  });
+  document.addEventListener("selectstart", e => {
+    if (!e.target.closest("input, textarea, select, label, .allow-copy")) e.preventDefault();
+  });
+  document.addEventListener("keydown", e => {
+    const k = (e.key || "").toLowerCase();
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.key === "F12" || (mod && e.shiftKey && ["i","j","c"].includes(k)) || (mod && ["u","s"].includes(k))) {
+      e.preventDefault();
+    }
+  });
+  if (typeof console !== "undefined" && console.log) {
+    console.log("%c© 2027 Made by 레철이 — 무단 복제·스크래핑 금지", "font-weight:700;font-size:13px;color:#2F4054;");
+  }
+
+  // Growth forecast state (+0 / +3 / +6 / +12 months)
+  let forecastMonths = 0;
+  document.querySelectorAll("#forecastGrid .buf-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      forecastMonths = Number(btn.dataset.fm) || 0;
+      document.querySelectorAll("#forecastGrid .buf-btn").forEach(x => x.classList.toggle("active", x === btn));
+      renderBrands();
+    });
+  });
+
+  // 1) Shareable child spec card PNG export
+  const shareCardBtn = document.getElementById("shareCardBtn");
+  if (shareCardBtn) {
+    shareCardBtn.addEventListener("click", () => {
+      const p = profiles[activeProfile];
+      const h = getTargetHeight();
+      const bt = analyzeBodyType(Number(p.h) || 88, Number(p.w) || 13, Number(p.age) ?? 23);
+      const favBrands = BRANDS.filter(b => localStorage.getItem("fav_" + b.id) === "1");
+      const pickList = (favBrands.length >= 3 ? favBrands : ["agabang","bebedepino","zara","polo_kids","uniqlo"].map(id => BRANDS.find(x => x.id === id)).filter(Boolean)).slice(0, 5);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 600;
+      canvas.height = 760;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#F2F4F7";
+      ctx.fillRect(0, 0, 600, 760);
+
+      // Card surface
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#D8DEE6";
+      ctx.lineWidth = 2;
+      ctx.fillRect(36, 36, 528, 688);
+      ctx.strokeRect(36, 36, 528, 688);
+
+      // Top accent bar
+      ctx.fillStyle = "#3A4F6B";
+      ctx.fillRect(36, 36, 528, 8);
+
+      // Subtle double circle R mark
+      ctx.save();
+      ctx.strokeStyle = "rgba(58,79,107,0.12)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(510, 118, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(510, 118, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(58,79,107,0.12)";
+      ctx.font = "italic 64px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("R", 510, 140);
+      ctx.restore();
+
+      ctx.fillStyle = "#89929E";
+      ctx.font = "700 13px Pretendard, sans-serif";
+      ctx.fillText("SIZE FINDER · FOR MY BABY", 72, 92);
+
+      ctx.fillStyle = "#1A1E24";
+      ctx.font = "800 38px Pretendard, sans-serif";
+      ctx.fillText(p.name, 72, 142);
+
+      ctx.fillStyle = "#3A4F6B";
+      ctx.font = "700 20px Pretendard, sans-serif";
+      ctx.fillText(`${formatAge(p.age)}  ·  ${p.h}cm  ·  ${p.w}kg`, 72, 180);
+
+      ctx.fillStyle = "#5B6470";
+      ctx.font = "600 15px Pretendard, sans-serif";
+      ctx.fillText(`${bt.label} · 키 ${bt.hWord} · 기준 신장 ${h}cm` + (forecastMonths > 0 ? ` (+${forecastMonths}M 예측)` : ""), 72, 212);
+
+      // Divider
+      ctx.strokeStyle = "#E2E6EC";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(72, 242); ctx.lineTo(528, 242); ctx.stroke();
+
+      ctx.fillStyle = "#5B6470";
+      ctx.font = "700 13px Pretendard, sans-serif";
+      ctx.fillText(favBrands.length >= 3 ? "즐겨찾기 브랜드 추천" : "주요 브랜드 추천", 72, 282);
+
+      pickList.forEach((b, idx) => {
+        const y = 326 + idx * 66;
+        ctx.fillStyle = "#F5F7FA";
+        ctx.fillRect(72, y - 34, 456, 52);
+        ctx.fillStyle = "#3A4F6B";
+        ctx.fillRect(72, y - 34, 4, 52);
+        ctx.fillStyle = "#1A1E24";
+        ctx.font = "700 18px Pretendard, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(b.name, 92, y - 2);
+        ctx.fillStyle = "#3A4F6B";
+        ctx.font = "800 20px Pretendard, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(pickSize(b, h).label, 510, y - 2);
+        ctx.textAlign = "left";
+      });
+
+      ctx.fillStyle = "#89929E";
+      ctx.font = "500 13px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Made by 레철이 · 2026 All Rights Reserved.", 300, 694);
+
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `size-card-${p.name}-${p.h}cm.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  }
+
+  // 2) Fitting Scrapbook Album (with in-memory fallback for view-only share links!)
+  let _memScraps = null;
+  function loadScraps() {
+    if (_memScraps !== null) return _memScraps;
+    try { return JSON.parse(localStorage.getItem("fitScrap_list") || "[]"); }
+    catch { return []; }
+  }
+  function saveScraps(list) {
+    _memScraps = list;
+    try { localStorage.setItem("fitScrap_list", JSON.stringify(list)); return true; }
+    catch { return false; }
+  }
+  function renderScraps() {
+    const grid = document.getElementById("scrapGrid");
+    const hdr = document.getElementById("scrapHeader");
+    const empty = document.getElementById("scrapEmpty");
+    if (!grid || !hdr || !empty) return;
+    const list = loadScraps();
+    hdr.textContent = `스크랩 앨범 (${list.length}장)`;
+    empty.classList.toggle("hidden", list.length > 0);
+    grid.innerHTML = "";
+    list.forEach((item, idx) => {
+      const box = document.createElement("div");
+      box.className = "scrap-item";
+      const img = document.createElement("img");
+      img.src = item.img;
+      img.alt = item.label;
+      const meta = document.createElement("div");
+      meta.className = "scrap-meta";
+      const txt = document.createElement("span");
+      txt.textContent = item.label;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "scrap-del";
+      del.textContent = "삭제";
+      del.addEventListener("click", () => {
+        const cur = loadScraps();
+        cur.splice(idx, 1);
+        saveScraps(cur);
+        renderScraps();
+      });
+      meta.appendChild(txt);
+      meta.appendChild(del);
+      box.appendChild(img);
+      box.appendChild(meta);
+      grid.appendChild(box);
+    });
+  }
+  const simScrapBtn = document.getElementById("simScrapBtn");
+  const scrapStatus = document.getElementById("scrapStatus");
+  if (simScrapBtn) {
+    simScrapBtn.addEventListener("click", () => {
+      if (fitBabyImg.classList.contains("hidden") && fitClothImg.classList.contains("hidden")) {
+        if (scrapStatus) scrapStatus.textContent = "먼저 아기 사진이나 옷 사진을 올려 주세요!";
+        return;
+      }
+      const p = profiles[activeProfile];
+      const cw = 360, ch = 480;
+      const canvas = document.createElement("canvas");
+      canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#EAECEF";
+      ctx.fillRect(0, 0, cw, ch);
+
+      const stageRect = fitStage.getBoundingClientRect();
+      if (!fitBabyImg.classList.contains("hidden") && fitBabyImg.naturalWidth) {
+        const ir = fitBabyImg.naturalWidth / fitBabyImg.naturalHeight;
+        const cr = cw / ch;
+        let dw = cw, dh = ch, dx = 0, dy = 0;
+        if (ir > cr) { dw = ch * ir; dx = (cw - dw) / 2; }
+        else { dh = cw / ir; dy = (ch - dh) / 2; }
+        ctx.drawImage(fitBabyImg, dx, dy, dw, dh);
+      }
+      if (!fitClothImg.classList.contains("hidden") && fitClothImg.naturalWidth) {
+        const scale = Number(document.getElementById("simScale").value) / 100;
+        const opacity = Number(document.getElementById("simOpacity").value) / 100;
+        const rot = Number(document.getElementById("simRotate").value) * Math.PI / 180;
+        const sx = stageRect.width ? (cw / stageRect.width) : 1;
+        const sy = stageRect.height ? (ch / stageRect.height) : 1;
+        const cx = cw / 2 + (typeof clothX === "number" ? clothX * sx : 0);
+        const cy = ch * 0.48 + (typeof clothY === "number" ? clothY * sy : 0);
+        const ow = cw * scale;
+        const oh = ow * (fitClothImg.naturalHeight / fitClothImg.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.drawImage(fitClothImg, -ow / 2, -oh / 2, ow, oh);
+        ctx.restore();
+      }
+      ctx.fillStyle = "rgba(26,30,36,0.78)";
+      ctx.fillRect(0, ch - 38, cw, 38);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 14px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${p.name} · ${fitBadge.textContent}`, cw / 2, ch - 14);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+      const list = loadScraps();
+      list.unshift({ label: `${p.name} · ${tryonSize}호`, img: dataUrl, ts: Date.now() });
+      if (list.length > 4) list.pop();
+      if (saveScraps(list)) {
+        if (scrapStatus) scrapStatus.textContent = "스크랩 앨범에 저장했어요! (최대 4장, 기기 내 보관)";
+      } else {
+        if (scrapStatus) scrapStatus.textContent = "임시 앨범에 담았어요! (공유 링크는 창을 닫으면 초기화돼요)";
+      }
+      renderScraps();
+    });
+  }
+
+  // 3) Shopping Checklist
+  function loadChecklist() {
+    try { return JSON.parse(localStorage.getItem("shopList_items") || "[]"); }
+    catch { return []; }
+  }
+  function saveChecklist(list) {
+    localStorage.setItem("shopList_items", JSON.stringify(list));
+  }
+  function renderChecklist() {
+    const wrap = document.getElementById("checkList");
+    const cnt = document.getElementById("checkCount");
+    if (!wrap || !cnt) return;
+    const list = loadChecklist();
+    const remain = list.filter(x => !x.done).length;
+    cnt.textContent = list.length ? `남은 항목 ${remain}/${list.length}` : "0건";
+    wrap.innerHTML = "";
+    list.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "check-row" + (item.done ? " done" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!item.done;
+      cb.addEventListener("change", () => {
+        const cur = loadChecklist();
+        cur[idx].done = cb.checked;
+        saveChecklist(cur);
+        renderChecklist();
+      });
+      const txt = document.createElement("span");
+      txt.className = "check-text";
+      txt.textContent = item.text;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "scrap-del";
+      del.textContent = "삭제";
+      del.addEventListener("click", () => {
+        const cur = loadChecklist();
+        cur.splice(idx, 1);
+        saveChecklist(cur);
+        renderChecklist();
+      });
+      row.appendChild(cb);
+      row.appendChild(txt);
+      row.appendChild(del);
+      wrap.appendChild(row);
+    });
+  }
+  const checkInput = document.getElementById("checkInput");
+  const checkAddBtn = document.getElementById("checkAddBtn");
+  function addCheckItem() {
+    if (!checkInput) return;
+    const v = checkInput.value.trim();
+    if (!v) return;
+    const cur = loadChecklist();
+    cur.unshift({ text: v, done: false });
+    saveChecklist(cur);
+    checkInput.value = "";
+    renderChecklist();
+  }
+  if (checkAddBtn) checkAddBtn.addEventListener("click", addCheckItem);
+  if (checkInput) checkInput.addEventListener("keydown", e => { if (e.key === "Enter") addCheckItem(); });
+
+  // Brand Multi-Select Picker Modal
+  const brandPickerOverlay = document.getElementById("brandPickerOverlay");
+  const openBrandPickerBtn = document.getElementById("openBrandPickerBtn");
+  const closeBrandPickerBtn = document.getElementById("closeBrandPickerBtn");
+  const applyBrandPickerBtn = document.getElementById("applyBrandPickerBtn");
+  const pickerSelectAllBtn = document.getElementById("pickerSelectAllBtn");
+  const pickerClearAllBtn = document.getElementById("pickerClearAllBtn");
+  const pickerCountLabel = document.getElementById("pickerCountLabel");
+  const pickerGrid = document.getElementById("pickerGrid");
+  let draftSelectedIds = new Set(BRANDS.map(b => b.id));
+
+  function updatePickerCount() {
+    if (pickerCountLabel) pickerCountLabel.textContent = `${draftSelectedIds.size} / ${BRANDS.length}`;
+  }
+  function renderPickerGrid() {
+    if (!pickerGrid) return;
+    pickerGrid.innerHTML = "";
+    BRANDS.forEach(b => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "picker-chip" + (draftSelectedIds.has(b.id) ? " selected" : "");
+      chip.textContent = b.name.split(" (")[0];
+      chip.addEventListener("click", () => {
+        if (draftSelectedIds.has(b.id)) draftSelectedIds.delete(b.id);
+        else draftSelectedIds.add(b.id);
+        chip.classList.toggle("selected", draftSelectedIds.has(b.id));
+        updatePickerCount();
+      });
+      pickerGrid.appendChild(chip);
+    });
+    updatePickerCount();
+  }
+  function commitBrandPicker() {
+    if (draftSelectedIds.size === 0 || draftSelectedIds.size === BRANDS.length) {
+      selectedBrandIds = null;
+      localStorage.removeItem("selectedBrandIds");
+      if (draftSelectedIds.size === 0) showToast("선택된 브랜드가 없어 전체를 보여드려요");
+      else showToast(`전체 ${BRANDS.length}개 브랜드를 보여드려요`);
+    } else {
+      selectedBrandIds = new Set(draftSelectedIds);
+      localStorage.setItem("selectedBrandIds", JSON.stringify([...selectedBrandIds]));
+      showToast(`선택한 ${selectedBrandIds.size}개 브랜드만 보기 적용됨`);
+    }
+    if (brandPickerOverlay) brandPickerOverlay.classList.add("hidden");
+    renderBrands();
+  }
+  if (openBrandPickerBtn && brandPickerOverlay) {
+    openBrandPickerBtn.addEventListener("click", () => {
+      draftSelectedIds = selectedBrandIds ? new Set(selectedBrandIds) : new Set(BRANDS.map(b => b.id));
+      renderPickerGrid();
+      brandPickerOverlay.classList.remove("hidden");
+    });
+  }
+  if (closeBrandPickerBtn) closeBrandPickerBtn.addEventListener("click", commitBrandPicker);
+  if (applyBrandPickerBtn) applyBrandPickerBtn.addEventListener("click", commitBrandPicker);
+  if (brandPickerOverlay) brandPickerOverlay.addEventListener("click", e => { if (e.target === brandPickerOverlay) commitBrandPicker(); });
+  if (pickerSelectAllBtn) pickerSelectAllBtn.addEventListener("click", () => {
+    draftSelectedIds = new Set(BRANDS.map(b => b.id));
+    renderPickerGrid();
+  });
+  if (pickerClearAllBtn) pickerClearAllBtn.addEventListener("click", () => {
+    draftSelectedIds = new Set();
+    renderPickerGrid();
+  });
+
+  // Help / About modal
+  const helpOverlay = document.getElementById("helpOverlay");
+  const openHelpBtn = document.getElementById("openHelpBtn");
+  const closeHelpBtn = document.getElementById("closeHelpBtn");
+  if (openHelpBtn && helpOverlay) openHelpBtn.addEventListener("click", () => helpOverlay.classList.remove("hidden"));
+  if (closeHelpBtn && helpOverlay) closeHelpBtn.addEventListener("click", () => helpOverlay.classList.add("hidden"));
+  if (helpOverlay) helpOverlay.addEventListener("click", e => { if (e.target === helpOverlay) helpOverlay.classList.add("hidden"); });
+
+  // My Child's Closet (내 아이 옷장 — linked to reverse lookup)
+  function getClosetKey() { return "closet_" + activeProfile; }
+  function loadCloset() {
+    try { return JSON.parse(localStorage.getItem(getClosetKey()) || "[]"); }
+    catch { return []; }
+  }
+  function saveCloset(list) {
+    localStorage.setItem(getClosetKey(), JSON.stringify(list));
+  }
+  function renderCloset() {
+    const wrap = document.getElementById("closetList");
+    if (!wrap) return;
+    const list = loadCloset();
+    wrap.innerHTML = "";
+    if (!list.length) {
+      const em = document.createElement("div");
+      em.className = "muted";
+      em.style.fontSize = "12px";
+      em.textContent = "아직 담긴 옷이 없어요. 위에서 브랜드·사이즈를 고른 뒤 '+ 현재 옷 담기'를 눌러 보세요!";
+      wrap.appendChild(em);
+      return;
+    }
+    const fitLabel = { "3": "작아요", "0": "딱 맞아요", "-3": "커요" };
+    list.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "check-row";
+      row.style.cursor = "pointer";
+      const txt = document.createElement("div");
+      txt.className = "check-text";
+      txt.style.fontWeight = "700";
+      txt.textContent = `${item.brandName} · ${item.sizeLabel} (${fitLabel[String(item.fit)] || "딱 맞아요"})`;
+      if (item.outgrown) {
+        txt.style.textDecoration = "line-through";
+        txt.style.color = "var(--faint)";
+      }
+      txt.addEventListener("click", () => {
+        refBrand.value = item.brandId;
+        populateRefSizes();
+        refSize.value = String(item.sizeIdx);
+        refFitAdj = Number(item.fit) || 0;
+        document.querySelectorAll("#refFitGrid .buf-btn").forEach(x => x.classList.toggle("active", Number(x.dataset.fit) === refFitAdj));
+        renderBrands();
+        showToast(`옷장 기준 적용 · ${item.brandName} ${item.sizeLabel}`);
+      });
+      const tagBtn = document.createElement("button");
+      tagBtn.type = "button";
+      tagBtn.className = "scrap-del";
+      tagBtn.style.color = item.outgrown ? "var(--warn)" : "var(--quiet)";
+      tagBtn.textContent = item.outgrown ? "당근예정" : "입는중";
+      tagBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cur = loadCloset();
+        cur[idx].outgrown = !cur[idx].outgrown;
+        saveCloset(cur);
+        renderCloset();
+      });
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "scrap-del";
+      delBtn.textContent = "삭제";
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cur = loadCloset();
+        cur.splice(idx, 1);
+        saveCloset(cur);
+        renderCloset();
+      });
+      row.appendChild(txt);
+      row.appendChild(tagBtn);
+      row.appendChild(delBtn);
+      wrap.appendChild(row);
+    });
+  }
+  const addClosetBtn = document.getElementById("addClosetBtn");
+  if (addClosetBtn) {
+    addClosetBtn.addEventListener("click", () => {
+      const b = BRANDS.find(x => x.id === refBrand.value) || BRANDS[0];
+      const sIdx = Number(refSize.value) || 0;
+      const s = b.sizes[sIdx] || b.sizes[0];
+      const cur = loadCloset();
+      cur.unshift({ brandId: b.id, brandName: b.name, sizeIdx: sIdx, sizeLabel: s.label, fit: refFitAdj, outgrown: false });
+      saveCloset(cur);
+      renderCloset();
+      showToast(`${profiles[activeProfile].name} 옷장에 담았어요!`);
+    });
+  }
+
+  // Shoe reverse lookup ("지금 편하게 신는 신발 기준")
+  const refShoeBrand = document.getElementById("refShoeBrand");
+  const refShoeMm = document.getElementById("refShoeMm");
+  let refShoeFitAdj = 0;
+  function applyRefShoe() {
+    if (!refShoeBrand || !refShoeMm) return;
+    const base = Number(refShoeMm.value) || 140;
+    const offset = Number(refShoeBrand.value) || 0;
+    const est = Math.max(75, Math.min(210, Math.round(base + offset + refShoeFitAdj - 5)));
+    footInput.value = est;
+    localStorage.setItem("foot_" + activeProfile, String(est));
+    if (typeof renderShoes === "function") renderShoes();
+  }
+  if (refShoeBrand) refShoeBrand.addEventListener("change", applyRefShoe);
+  if (refShoeMm) refShoeMm.addEventListener("input", applyRefShoe);
+  document.querySelectorAll("#refShoeFitGrid .buf-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      refShoeFitAdj = Number(btn.dataset.sfit) || 0;
+      document.querySelectorAll("#refShoeFitGrid .buf-btn").forEach(x => x.classList.toggle("active", x === btn));
+      applyRefShoe();
+    });
+  });
+
+  // Init (no writes to localStorage!)
+  heightInput.value = profiles[activeProfile].h;
+  weightInput.value = profiles[activeProfile].w;
+  ageInput.value = profiles[activeProfile].age;
+  renderProfileBar();
+  renderCloset();
+  renderScraps();
+  renderChecklist();
+  switchMode(activeMode);
+})();
+</script>
+</body>
+</html>
